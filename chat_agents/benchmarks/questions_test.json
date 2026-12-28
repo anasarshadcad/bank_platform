@@ -1,0 +1,224 @@
+[
+ {
+  "id": 1,
+  "level": "easy",
+  "question": "How many accounts are frozen right now?",
+  "sql": "SELECT count(*) FROM mart.dim_account WHERE account_status = 'FROZEN'"
+ },
+ {
+  "id": 2,
+  "level": "easy",
+  "question": "Number of customers in each segment",
+  "sql": "SELECT segment, count(*) FROM mart.dim_customer GROUP BY 1"
+ },
+ {
+  "id": 3,
+  "level": "easy",
+  "question": "How many loan applications were rejected?",
+  "sql": "SELECT count(*) FROM mart.fct_loan_applications WHERE application_status = 'REJECTED'"
+ },
+ {
+  "id": 4,
+  "level": "easy",
+  "question": "How many cards have been reported lost or stolen?",
+  "sql": "SELECT count(*) FROM mart.dim_card WHERE card_status IN ('LOST','STOLEN')",
+  "also_correct": [
+   "SELECT card_status, count(*) FROM mart.dim_card WHERE card_status IN ('LOST','STOLEN') GROUP BY 1"
+  ]
+ },
+ {
+  "id": 5,
+  "level": "easy",
+  "question": "How many bill payments failed?",
+  "sql": "SELECT count(*) FROM mart.fct_bill_payments WHERE payment_status = 'FAILED'"
+ },
+ {
+  "id": 6,
+  "level": "easy",
+  "question": "Har severity ke kitne fraud alerts hain?",
+  "sql": "SELECT severity, count(*) FROM mart.fct_fraud_alerts GROUP BY 1"
+ },
+ {
+  "id": 7,
+  "level": "easy",
+  "question": "How many credit card statements are overdue?",
+  "sql": "SELECT count(*) FROM mart.fct_card_statements WHERE payment_status = 'OVERDUE'"
+ },
+ {
+  "id": 8,
+  "level": "easy",
+  "question": "How many logins came from each device type?",
+  "sql": "SELECT device_type, count(*) FROM mart.fct_logins GROUP BY 1",
+  "also_correct": [
+   "SELECT device_type, count(*) FROM mart.fct_logins WHERE login_status = 'SUCCESS' GROUP BY 1"
+  ]
+ },
+ {
+  "id": 9,
+  "level": "easy",
+  "question": "Kitne accounts band ho chuke hain?",
+  "sql": "SELECT count(*) FROM mart.dim_account WHERE account_status = 'CLOSED'",
+  "also_correct": [
+   "SELECT count(*) FROM mart.dim_account WHERE closed_date IS NOT NULL"
+  ]
+ },
+ {
+  "id": 10,
+  "level": "medium",
+  "question": "What is the average loan size for each loan product type?",
+  "sql": "SELECT product_type, avg(principal_amount) FROM mart.fct_loans GROUP BY 1"
+ },
+ {
+  "id": 11,
+  "level": "medium",
+  "question": "What is the loan approval rate by risk grade?",
+  "sql": "SELECT risk_grade, 100.0 * count(*) FILTER (WHERE application_status = 'APPROVED') / NULLIF(count(*) FILTER (WHERE application_status IN ('APPROVED','REJECTED')), 0) FROM mart.fct_loan_applications GROUP BY 1",
+  "also_correct": [
+   "SELECT risk_grade, 100.0 * count(*) FILTER (WHERE application_status = 'APPROVED') / NULLIF(count(*) FILTER (WHERE application_status IN ('APPROVED','REJECTED')), 0) FROM mart.fct_loan_applications WHERE risk_grade IS NOT NULL GROUP BY 1"
+  ]
+ },
+ {
+  "id": 12,
+  "level": "medium",
+  "question": "How much did customers pay in bills to each biller? Only payments that went through.",
+  "sql": "SELECT biller_name, sum(amount) FROM mart.fct_bill_payments WHERE payment_status = 'PAID' AND biller_name IS NOT NULL GROUP BY 1",
+  "also_correct": [
+   "SELECT biller_name, sum(amount) FROM mart.fct_bill_payments WHERE payment_status = 'PAID' GROUP BY 1"
+  ]
+ },
+ {
+  "id": 13,
+  "level": "medium",
+  "question": "Which 5 merchants received the most card spending?",
+  "sql": "SELECT merchant_name, sum(amount) FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE' AND auth_status = 'APPROVED' GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+  "also_correct": [
+   "SELECT merchant_name, sum(amount) FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE' AND auth_status = 'APPROVED' GROUP BY merchant_id, merchant_name ORDER BY 2 DESC LIMIT 5"
+  ]
+ },
+ {
+  "id": 14,
+  "level": "medium",
+  "question": "What percentage of login attempts fail on each channel?",
+  "sql": "SELECT channel, 100.0 * count(*) FILTER (WHERE login_status = 'FAILED') / count(*) FROM mart.fct_logins GROUP BY 1",
+  "also_correct": [
+   "SELECT channel, 100.0 * count(*) FILTER (WHERE login_status IN ('FAILED','LOCKED')) / count(*) FROM mart.fct_logins GROUP BY 1"
+  ]
+ },
+ {
+  "id": 15,
+  "level": "medium",
+  "question": "How much interest did customers pay on overdrafts each month?",
+  "sql": "SELECT date_trunc('month', usage_date), sum(interest_charged) FROM mart.fct_overdraft_usage GROUP BY 1"
+ },
+ {
+  "id": 16,
+  "level": "medium",
+  "question": "What is the total amount of e-Transfers sent in October 2026?",
+  "sql": "SELECT sum(amount) FROM mart.fct_transfers WHERE transfer_type = 'ETRANSFER' AND transfer_status = 'COMPLETED' AND transfer_date BETWEEN '2026-10-01' AND '2026-10-31'",
+  "also_correct": [
+   "SELECT sum(amount) FROM mart.fct_transfers WHERE transfer_type = 'ETRANSFER' AND transfer_date BETWEEN '2026-10-01' AND '2026-10-31'",
+   "SELECT sum(amount_cad) FROM mart.fct_transactions WHERE transaction_type = 'ETRANSFER_OUT' AND transaction_status = 'POSTED' AND transaction_date BETWEEN '2026-10-01' AND '2026-10-31'"
+  ]
+ },
+ {
+  "id": 17,
+  "level": "medium",
+  "question": "Har mahine kitni loan applications aayi?",
+  "sql": "SELECT date_trunc('month', submitted_date), count(*) FROM mart.fct_loan_applications GROUP BY 1"
+ },
+ {
+  "id": 18,
+  "level": "medium",
+  "question": "October 2026 mein har channel se kitni transactions fail hui?",
+  "sql": "SELECT channel, count(*) FROM mart.fct_transactions WHERE transaction_status = 'FAILED' AND transaction_date BETWEEN '2026-10-01' AND '2026-10-31' GROUP BY 1"
+ },
+ {
+  "id": 19,
+  "level": "medium",
+  "question": "How do customers pay their credit card statements? Count and total amount by payment type.",
+  "sql": "SELECT payment_type, count(*), sum(amount) FROM mart.fct_card_payments GROUP BY 1"
+ },
+ {
+  "id": 20,
+  "level": "medium",
+  "question": "How many AML alerts did each rule raise, and what is the total amount involved?",
+  "sql": "SELECT rule_name, count(*), sum(total_amount) FROM mart.fct_aml_alerts GROUP BY 1",
+  "also_correct": [
+   "SELECT rule_code, count(*), sum(total_amount) FROM mart.fct_aml_alerts GROUP BY 1"
+  ]
+ },
+ {
+  "id": 21,
+  "level": "medium",
+  "question": "What is the average purchase amount online compared with in person?",
+  "sql": "SELECT is_online, avg(amount) FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE' AND auth_status = 'APPROVED' GROUP BY 1",
+  "also_correct": [
+   "SELECT avg(amount) FILTER (WHERE is_online), avg(amount) FILTER (WHERE NOT is_online) FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE' AND auth_status = 'APPROVED'",
+   "SELECT is_online, avg(amount) FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE' GROUP BY 1",
+   "SELECT avg(amount) FILTER (WHERE is_online), avg(amount) FILTER (WHERE NOT is_online) FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE'"
+  ]
+ },
+ {
+  "id": 22,
+  "level": "medium",
+  "question": "How many active employees work in each region?",
+  "sql": "SELECT region_name, sum(active_employees) FROM mart.dim_branch GROUP BY 1"
+ },
+ {
+  "id": 23,
+  "level": "hard",
+  "question": "Card spending by customer age band",
+  "sql": "SELECT c.age_band, sum(t.amount) FROM mart.fct_card_transactions t JOIN mart.dim_customer c ON c.customer_id = t.customer_id WHERE t.usage_type = 'PURCHASE' AND t.auth_status = 'APPROVED' GROUP BY 1",
+  "also_correct": [
+   "SELECT c.age_band, sum(t.amount) FROM mart.fct_card_transactions t JOIN mart.dim_customer c ON c.customer_id = t.customer_id WHERE t.usage_type = 'PURCHASE' AND t.auth_status = 'APPROVED' AND c.age_band IS NOT NULL GROUP BY 1"
+  ]
+ },
+ {
+  "id": 24,
+  "level": "hard",
+  "question": "How many customers have a credit card but no loan?",
+  "sql": "SELECT count(DISTINCT k.customer_id) FROM mart.dim_card k WHERE k.card_type = 'CREDIT' AND NOT EXISTS (SELECT 1 FROM mart.fct_loans l WHERE l.customer_id = k.customer_id)"
+ },
+ {
+  "id": 25,
+  "level": "hard",
+  "question": "Total loan interest received per loan product type",
+  "sql": "SELECT l.product_type, sum(p.interest_paid) FROM mart.fct_loan_payments p JOIN mart.fct_loans l ON l.loan_account_id = p.loan_account_id GROUP BY 1"
+ },
+ {
+  "id": 26,
+  "level": "hard",
+  "question": "What share of customers in each province has a high risk rating?",
+  "sql": "SELECT province_code, 100.0 * count(*) FILTER (WHERE risk_rating = 'HIGH') / count(*) FROM mart.dim_customer GROUP BY 1",
+  "also_correct": [
+   "SELECT province_code, 100.0 * count(*) FILTER (WHERE risk_rating = 'HIGH') / count(risk_rating) FROM mart.dim_customer GROUP BY 1"
+  ]
+ },
+ {
+  "id": 27,
+  "level": "hard",
+  "question": "Average purchase amount per customer segment on credit cards",
+  "sql": "SELECT c.segment, avg(t.amount) FROM mart.fct_card_transactions t JOIN mart.dim_customer c ON c.customer_id = t.customer_id WHERE t.usage_type = 'PURCHASE' AND t.auth_status = 'APPROVED' AND t.card_type = 'CREDIT' GROUP BY 1",
+  "also_correct": [
+   "SELECT c.segment, avg(t.amount) FROM mart.fct_card_transactions t JOIN mart.dim_customer c ON c.customer_id = t.customer_id WHERE t.usage_type = 'PURCHASE' AND t.card_type = 'CREDIT' GROUP BY 1"
+  ]
+ },
+ {
+  "id": 28,
+  "level": "hard",
+  "question": "Which 3 branches gave out the most loan money? Use the approved amount on applications.",
+  "sql": "SELECT branch_name, sum(approved_amount) FROM mart.fct_loan_applications WHERE application_status = 'APPROVED' AND branch_name IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 3"
+ },
+ {
+  "id": 29,
+  "level": "hard",
+  "question": "How many business customers had at least one failed login?",
+  "sql": "SELECT count(DISTINCT g.customer_id) FROM mart.fct_logins g JOIN mart.dim_customer c ON c.customer_id = g.customer_id WHERE c.customer_type = 'BUSINESS' AND g.login_status = 'FAILED'"
+ },
+ {
+  "id": 30,
+  "level": "hard",
+  "question": "Total overdraft amount used on 15 September 2026 by account product type",
+  "sql": "SELECT a.product_type, sum(o.overdrawn_amount) FROM mart.fct_overdraft_usage o JOIN mart.dim_account a ON a.account_id = o.account_id WHERE o.usage_date = '2026-09-15' GROUP BY 1"
+ }
+]

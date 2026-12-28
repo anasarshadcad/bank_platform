@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank data chat</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css?v=4">
+</head>
+<body class="chat empty">
+<button id="open" class="icon" aria-controls="side" aria-label="Sidebar" title="Sidebar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/></svg></button>
+<aside id="side">
+  <button id="new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+  <h2>Dashboards</h2>
+  <button id="blank" class="side-button">+ New dashboard</button>
+  <nav id="dashboards" aria-label="Dashboards"></nav>
+  <h2>Chats</h2>
+  <nav id="chats" aria-label="Chats"></nav>
+</aside>
+<main class="talk">
+  <div id="log" aria-live="polite"></div>
+  <h1 id="hello">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V15M13 27V6M21 27v-9M29 27V10"/></svg><span id="greeting">Hello</span>
+  </h1>
+  <p id="stale" class="problem" role="status" style="width: min(720px, 100% - 32px); box-sizing: border-box; margin-inline: auto" hidden></p>
+  <form id="form">
+    <textarea id="input" rows="1" maxlength="4000" aria-label="Your question"></textarea>
+    <div class="row">
+      <div class="modes" role="group" aria-label="What to make">
+        <button type="button" data-mode="chat" aria-pressed="true">Chat</button>
+        <button type="button" data-mode="dashboard" aria-pressed="false">Dashboard</button>
+      </div>
+      <span id="model" class="muted"></span>
+      <button id="send" class="icon" aria-label="Send" title="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </div>
+  </form>
+  <div id="examples"></div>
+</main>
+<script src="/web/charts.js?v=3"></script>
+<script src="/web/chat.js?v=5"></script>
+</body>
+</html>

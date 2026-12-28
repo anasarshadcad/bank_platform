@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+psycopg[binary,pool]
+python-dotenv
+langgraph
+ollama
+anthropic
+sqlglot
+langfuse>=5

@@ -1,0 +1,2046 @@
+[
+ {
+  "id": 1,
+  "level": "easy",
+  "question": "How many active customers do we have?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT COUNT(*) FILTER (WHERE customer_status = 'ACTIVE') AS active_customers FROM mart.dim_customer",
+  "problems": [],
+  "got": [
+   [
+    "1559"
+   ]
+  ],
+  "want": [
+   [
+    "1559"
+   ]
+  ],
+  "views": [
+   "dim_customer",
+   "dim_account",
+   "dim_branch",
+   "fct_card_payments",
+   "fct_kyc_verifications"
+  ],
+  "input_tokens": 4863,
+  "output_tokens": 102,
+  "seconds": 6.4
+ },
+ {
+  "id": 2,
+  "level": "easy",
+  "question": "How many customers are there of each type, individual and business?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT customer_type AS type, COUNT(*) AS count FROM mart.dim_customer GROUP BY customer_type",
+  "problems": [],
+  "got": [
+   [
+    "BUSINESS",
+    "149"
+   ],
+   [
+    "INDIVIDUAL",
+    "1459"
+   ]
+  ],
+  "want": [
+   [
+    "BUSINESS",
+    "149"
+   ],
+   [
+    "INDIVIDUAL",
+    "1459"
+   ]
+  ],
+  "views": [
+   "dim_customer",
+   "fct_kyc_verifications",
+   "dim_account"
+  ],
+  "input_tokens": 3940,
+  "output_tokens": 110,
+  "seconds": 3.6
+ },
+ {
+  "id": 3,
+  "level": "easy",
+  "question": "How many politically exposed customers are there?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT COUNT(*) FILTER (WHERE is_pep = true) AS pep_customers FROM mart.dim_customer",
+  "problems": [],
+  "got": [
+   [
+    "7"
+   ]
+  ],
+  "want": [
+   [
+    "7"
+   ]
+  ],
+  "views": [
+   "dim_customer",
+   "fct_transfers",
+   "fct_kyc_verifications",
+   "dim_account"
+  ],
+  "input_tokens": 4563,
+  "output_tokens": 109,
+  "seconds": 3.7
+ },
+ {
+  "id": 4,
+  "level": "easy",
+  "question": "Number of customers in each risk rating",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT risk_rating, COUNT(*) AS customer_count FROM mart.dim_customer GROUP BY risk_rating ORDER BY risk_rating",
+  "problems": [],
+  "got": [
+   [
+    "HIGH",
+    "2"
+   ],
+   [
+    "LOW",
+    "1499"
+   ],
+   [
+    "MEDIUM",
+    "107"
+   ]
+  ],
+  "want": [
+   [
+    "MEDIUM",
+    "107"
+   ],
+   [
+    "HIGH",
+    "2"
+   ],
+   [
+    "LOW",
+    "1499"
+   ]
+  ],
+  "views": [
+   "dim_customer",
+   "fct_loan_applications",
+   "fct_data_quality_checks",
+   "fct_loans",
+   "fct_card_payments"
+  ],
+  "input_tokens": 4450,
+  "output_tokens": 122,
+  "seconds": 3.8
+ },
+ {
+  "id": 5,
+  "level": "easy",
+  "question": "How many ATMs are out of service?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT count(*) FILTER (WHERE atm_status = 'OUT_OF_SERVICE') AS atm_out_of_service FROM mart.dim_atm",
+  "problems": [],
+  "got": [
+   [
+    "10"
+   ]
+  ],
+  "want": [
+   [
+    "10"
+   ]
+  ],
+  "views": [
+   "dim_atm",
+   "fct_card_transactions",
+   "fct_loans",
+   "fct_transactions",
+   "dim_branch",
+   "dim_account"
+  ],
+  "input_tokens": 6358,
+  "output_tokens": 111,
+  "seconds": 4.8
+ },
+ {
+  "id": 6,
+  "level": "easy",
+  "question": "How many branches are in each province?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT province_code, COUNT(*) AS branch_count FROM mart.dim_branch GROUP BY province_code ORDER BY branch_count DESC",
+  "problems": [
+   "The filter branch_status = 'OPEN' hides rows, and the question does not say 'open'. If the question means this in other words, send the same query again. If not, remove the filter so that all rows are counted."
+  ],
+  "got": [
+   [
+    "ON",
+    "25"
+   ],
+   [
+    "QC",
+    "9"
+   ],
+   [
+    "AB",
+    "7"
+   ],
+   [
+    "BC",
+    "7"
+   ],
+   [
+    "NS",
+    "2"
+   ]
+  ],
+  "want": [
+   [
+    "SK",
+    "2"
+   ],
+   [
+    "PE",
+    "1"
+   ],
+   [
+    "NB",
+    "2"
+   ],
+   [
+    "AB",
+    "7"
+   ],
+   [
+    "MB",
+    "2"
+   ]
+  ],
+  "views": [
+   "dim_branch",
+   "dim_account",
+   "dim_atm",
+   "dim_customer",
+   "fct_loan_applications"
+  ],
+  "input_tokens": 8033,
+  "output_tokens": 190,
+  "seconds": 6.3
+ },
+ {
+  "id": 7,
+  "level": "easy",
+  "question": "How many cards are there per card network?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT card_network, COUNT(*) AS card_count FROM mart.dim_card GROUP BY card_network",
+  "problems": [],
+  "got": [
+   [
+    "INTERAC",
+    "818"
+   ],
+   [
+    "VISA",
+    "879"
+   ],
+   [
+    "MASTERCARD",
+    "443"
+   ]
+  ],
+  "want": [
+   [
+    "INTERAC",
+    "818"
+   ],
+   [
+    "VISA",
+    "879"
+   ],
+   [
+    "MASTERCARD",
+    "443"
+   ]
+  ],
+  "views": [
+   "dim_card",
+   "fct_card_transactions",
+   "fct_gl_entries",
+   "fct_card_payments",
+   "fct_card_statements",
+   "dim_account",
+   "fct_transactions"
+  ],
+  "input_tokens": 6796,
+  "output_tokens": 122,
+  "seconds": 5.3
+ },
+ {
+  "id": 8,
+  "level": "easy",
+  "question": "How many login attempts failed in October 2026?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT COUNT(*) AS failed_logins FROM mart.fct_logins WHERE login_date BETWEEN '2026-10-01' AND '2026-10-31' AND login_status = 'FAILED'",
+  "problems": [],
+  "got": [
+   [
+    "854"
+   ]
+  ],
+  "want": [
+   [
+    "854"
+   ]
+  ],
+  "views": [
+   "fct_logins",
+   "fct_data_quality_checks",
+   "daily_summary",
+   "fct_fraud_alerts"
+  ],
+  "input_tokens": 3327,
+  "output_tokens": 146,
+  "seconds": 4.3
+ },
+ {
+  "id": 9,
+  "level": "easy",
+  "question": "How many AML alerts are there for each status?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT alert_status AS status, COUNT(*) AS count FROM mart.fct_aml_alerts GROUP BY alert_status ORDER BY status",
+  "problems": [],
+  "got": [
+   [
+    "DISMISSED",
+    "157"
+   ],
+   [
+    "ESCALATED",
+    "22"
+   ],
+   [
+    "REPORTED",
+    "51"
+   ],
+   [
+    "UNDER_REVIEW",
+    "41"
+   ]
+  ],
+  "want": [
+   [
+    "REPORTED",
+    "51"
+   ],
+   [
+    "UNDER_REVIEW",
+    "41"
+   ],
+   [
+    "DISMISSED",
+    "157"
+   ],
+   [
+    "ESCALATED",
+    "22"
+   ]
+  ],
+  "views": [
+   "fct_aml_alerts",
+   "daily_summary",
+   "fct_data_quality_checks",
+   "fct_fraud_alerts",
+   "fct_fraud_cases"
+  ],
+  "input_tokens": 4071,
+  "output_tokens": 142,
+  "seconds": 4.8
+ },
+ {
+  "id": 10,
+  "level": "easy",
+  "question": "How many loans are there in each loan status?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT loan_status AS status, COUNT(*) AS count FROM mart.fct_loans GROUP BY loan_status",
+  "problems": [],
+  "got": [
+   [
+    "PAID_OFF",
+    "6"
+   ],
+   [
+    "ACTIVE",
+    "329"
+   ]
+  ],
+  "want": [
+   [
+    "PAID_OFF",
+    "6"
+   ],
+   [
+    "ACTIVE",
+    "329"
+   ]
+  ],
+  "views": [
+   "fct_loans",
+   "fct_loan_installments",
+   "fct_loan_applications",
+   "fct_loan_delinquency",
+   "fct_loan_payments"
+  ],
+  "input_tokens": 3690,
+  "output_tokens": 109,
+  "seconds": 3.8
+ },
+ {
+  "id": 11,
+  "level": "easy",
+  "question": "What is the total outstanding principal on all loans?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT sum(outstanding_principal) AS total_outstanding_principal FROM mart.fct_loans",
+  "problems": [
+   "The filter loan_status = 'ACTIVE' hides rows, and the question does not say 'active'. If the question means this in other words, send the same query again. If not, remove the filter so that all rows are counted."
+  ],
+  "got": [
+   [
+    "10847062.88"
+   ]
+  ],
+  "want": [
+   [
+    "10847062.88"
+   ]
+  ],
+  "views": [
+   "fct_loans",
+   "fct_loan_payments",
+   "fct_loan_installments"
+  ],
+  "input_tokens": 3867,
+  "output_tokens": 146,
+  "seconds": 4.5
+ },
+ {
+  "id": 12,
+  "level": "easy",
+  "question": "How many fraud cases are still open or being investigated?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT count(*) FILTER (WHERE case_status IN ('OPEN', 'INVESTIGATING')) AS open_or_investigating_cases FROM mart.fct_fraud_cases WHERE opened_date <= DATE '2026-12-21'",
+  "problems": [],
+  "got": [
+   [
+    "15"
+   ]
+  ],
+  "want": [
+   [
+    "15"
+   ]
+  ],
+  "views": [
+   "fct_fraud_cases",
+   "fct_fraud_alerts",
+   "fct_loan_delinquency",
+   "dim_customer"
+  ],
+  "input_tokens": 4173,
+  "output_tokens": 141,
+  "seconds": 4.8
+ },
+ {
+  "id": 13,
+  "level": "easy",
+  "question": "Kitne customers dormant hain?",
+  "correct": false,
+  "status": "answered",
+  "sql": "SELECT COUNT(*) AS dormant_customers FROM mart.dim_customer WHERE last_activity_date < DATE '2026-12-21' - INTERVAL '30 days'",
+  "problems": [
+   "The filter customer_status = 'BLOCKED' hides rows, and the question does not say 'blocked'. If the question means this in other words, send the same query again. If not, remove the filter so that all rows are counted.",
+   "The filter on last_activity_date keeps only part of the data, and the question names no period. Remove it and use all the data, unless the notes say that rows of different days must not be added up."
+  ],
+  "got": [
+   [
+    "1"
+   ]
+  ],
+  "want": [
+   [
+    "0"
+   ]
+  ],
+  "views": [
+   "dim_customer",
+   "dim_account",
+   "fct_account_fees",
+   "fct_data_quality_checks",
+   "fct_account_balance_daily"
+  ],
+  "input_tokens": 9669,
+  "output_tokens": 211,
+  "seconds": 6.5
+ },
+ {
+  "id": 14,
+  "level": "easy",
+  "question": "Har card type (debit aur credit) ke kitne cards hain?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT card_type AS card_type, COUNT(*) AS card_count FROM mart.dim_card GROUP BY card_type",
+  "problems": [
+   "The filter card_status = 'ACTIVE' hides rows, and the question does not say 'active'. If the question means this in other words, send the same query again. If not, remove the filter so that all rows are counted."
+  ],
+  "got": [
+   [
+    "DEBIT",
+    "1478"
+   ],
+   [
+    "CREDIT",
+    "662"
+   ]
+  ],
+  "want": [
+   [
+    "DEBIT",
+    "1478"
+   ],
+   [
+    "CREDIT",
+    "662"
+   ]
+  ],
+  "views": [
+   "dim_card",
+   "fct_account_balance_daily",
+   "fct_card_payments",
+   "fct_card_statements",
+   "fct_card_transactions",
+   "dim_account"
+  ],
+  "input_tokens": 8140,
+  "output_tokens": 146,
+  "seconds": 5.5
+ },
+ {
+  "id": 15,
+  "level": "medium",
+  "question": "Total card spending per month",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT date_trunc('month', authorized_at) AS month, SUM(amount) AS total_spending FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE' AND auth_status = 'APPROVED' GROUP BY month ORDER BY month",
+  "problems": [
+   "UndefinedColumn: column \"amount_cad\" does not exist. In mart.fct_card_transactions use amount instead of amount_cad. mart.fct_card_transactions has only these columns: card_transaction_id, authorization_date, authorized_at, card_id, card_type, card_network, customer_id, account_id, usage_type, merchant_id, merchant_name, merchant_category, mcc_description, is_high_risk_category, terminal_city, terminal_province, amount, currency_code, entry_mode, is_online, is_international, auth_status, decline_reason, transaction_id."
+  ],
+  "got": [
+   [
+    "2026-06-01 00:00:00+00:00",
+    "11504.36"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "101915.83"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "167184.68"
+   ],
+   [
+    "2026-09-01 00:00:00+00:00",
+    "212180.12"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "279347.36"
+   ]
+  ],
+  "want": [
+   [
+    "2026-06-01 00:00:00+00:00",
+    "11504.36"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "101915.83"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "167184.68"
+   ],
+   [
+    "2026-09-01 00:00:00+00:00",
+    "212180.12"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "279347.36"
+   ]
+  ],
+  "views": [
+   "fct_card_transactions",
+   "fct_card_statements",
+   "daily_summary",
+   "fct_account_fees",
+   "fct_transactions",
+   "dim_card"
+  ],
+  "input_tokens": 8483,
+  "output_tokens": 333,
+  "seconds": 10.2
+ },
+ {
+  "id": 16,
+  "level": "medium",
+  "question": "Top 5 merchant categories by approved purchase amount",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT dm.category_group, ROUND(SUM(ct.amount), 2) AS total_purchase_amount FROM mart.fct_card_transactions ct JOIN mart.dim_merchant dm ON ct.merchant_id = dm.merchant_id WHERE ct.usage_type = 'PURCHASE' AND ct.auth_status = 'APPROVED' GROUP BY dm.category_group ORDER BY total_purchase_amount DESC LIMIT 5",
+  "problems": [
+   "UndefinedColumn: column dm.merchant_category does not exist. Perhaps you meant to reference the column \"ct.merchant_category\". In mart.dim_merchant use is_high_risk_category instead of merchant_category. In mart.fct_card_transactions use merchant_category or is_high_risk_category instead of merchant_category. mart.dim_merchant has only these columns: merchant_id, merchant_name, mcc_code, mcc_description, category_group, is_high_risk_category, city, province_code, country_code. mart.fct_card_transactions has only these columns: card_transaction_id, authorization_date, authorized_at, card_id, card_type, card_network, customer_id, account_id, usage_type, merchant_id, merchant_name, merchant_category, mcc_description, is_high_risk_category, terminal_city, terminal_province, amount, currency_code, entry_mode, is_online, is_international, auth_status, decline_reason, transaction_id.",
+   "UndefinedColumn: column ct.amount_cad does not exist. In mart.fct_card_transactions use amount instead of amount_cad. mart.dim_merchant has only these columns: merchant_id, merchant_name, mcc_code, mcc_description, category_group, is_high_risk_category, city, province_code, country_code. mart.fct_card_transactions has only these columns: card_transaction_id, authorization_date, authorized_at, card_id, card_type, card_network, customer_id, account_id, usage_type, merchant_id, merchant_name, merchant_category, mcc_description, is_high_risk_category, terminal_city, terminal_province, amount, currency_code, entry_mode, is_online, is_international, auth_status, decline_reason, transaction_id."
+  ],
+  "got": [
+   [
+    "Food",
+    "666509.48"
+   ],
+   [
+    "Retail",
+    "257349.19"
+   ],
+   [
+    "Transport",
+    "148394.49"
+   ],
+   [
+    "Travel",
+    "92750.38"
+   ],
+   [
+    "Bills",
+    "78099.57"
+   ]
+  ],
+  "want": [
+   [
+    "Food",
+    "666509.48"
+   ],
+   [
+    "Retail",
+    "257349.19"
+   ],
+   [
+    "Transport",
+    "148394.49"
+   ],
+   [
+    "Travel",
+    "92750.38"
+   ],
+   [
+    "Bills",
+    "78099.57"
+   ]
+  ],
+  "views": [
+   "fct_card_transactions",
+   "dim_merchant",
+   "fct_transactions",
+   "fct_loan_applications",
+   "fct_fraud_alerts"
+  ],
+  "input_tokens": 11886,
+  "output_tokens": 403,
+  "seconds": 12.4
+ },
+ {
+  "id": 17,
+  "level": "medium",
+  "question": "How many card transactions were declined for each decline reason?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT decline_reason, COUNT(*) AS decline_count FROM mart.fct_card_transactions WHERE auth_status = 'DECLINED' GROUP BY decline_reason ORDER BY decline_count DESC",
+  "problems": [],
+  "got": [
+   [
+    "INSUFFICIENT_FUNDS",
+    "315"
+   ],
+   [
+    "DO_NOT_HONOR",
+    "217"
+   ],
+   [
+    "SUSPECTED_FRAUD",
+    "62"
+   ],
+   [
+    "LIMIT_EXCEEDED",
+    "49"
+   ]
+  ],
+  "want": [
+   [
+    "DO_NOT_HONOR",
+    "217"
+   ],
+   [
+    "INSUFFICIENT_FUNDS",
+    "315"
+   ],
+   [
+    "LIMIT_EXCEEDED",
+    "49"
+   ],
+   [
+    "SUSPECTED_FRAUD",
+    "62"
+   ]
+  ],
+  "views": [
+   "fct_card_transactions",
+   "daily_summary",
+   "fct_logins",
+   "fct_transactions",
+   "dim_card",
+   "dim_customer"
+  ],
+  "input_tokens": 6158,
+  "output_tokens": 161,
+  "seconds": 6.0
+ },
+ {
+  "id": 18,
+  "level": "medium",
+  "question": "What percentage of card purchases are declined?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT round(100.0 * count(*) FILTER (WHERE auth_status = 'DECLINED') / NULLIF(count(*), 0), 2) AS decline_rate FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE'",
+  "problems": [
+   "WHERE auth_status = 'APPROVED' already removes every other auth_status, so FILTER (WHERE auth_status = 'DECLINED') cannot work. Take auth_status out of the WHERE and keep it only inside FILTER."
+  ],
+  "got": [
+   [
+    "2.84"
+   ]
+  ],
+  "want": [
+   [
+    "2.8420038535645472"
+   ]
+  ],
+  "views": [
+   "fct_card_transactions",
+   "daily_summary",
+   "fct_card_statements",
+   "fct_transactions",
+   "dim_card"
+  ],
+  "input_tokens": 7598,
+  "output_tokens": 196,
+  "seconds": 6.3
+ },
+ {
+  "id": 19,
+  "level": "medium",
+  "question": "What share of approved purchase spending is online?",
+  "correct": false,
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN is_online THEN 1 ELSE 0 END) / NULLIF(SUM(1), 0), 2) AS online_purchase_percentage FROM mart.fct_card_transactions WHERE usage_type = 'PURCHASE' AND auth_status = 'APPROVED'",
+  "problems": [],
+  "got": [
+   [
+    "16.65"
+   ]
+  ],
+  "want": [
+   [
+    "32.4369829208035274"
+   ]
+  ],
+  "views": [
+   "fct_card_transactions",
+   "daily_summary",
+   "fct_transactions",
+   "fct_loan_applications"
+  ],
+  "input_tokens": 4468,
+  "output_tokens": 147,
+  "seconds": 4.5
+ },
+ {
+  "id": 20,
+  "level": "medium",
+  "question": "Total salary paid into accounts per month",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT date_trunc('month', initiated_at) AS month, SUM(amount_cad) AS total_salary FROM mart.fct_transactions WHERE transaction_type = 'SALARY_CREDIT' AND transaction_status = 'POSTED' GROUP BY month ORDER BY month",
+  "problems": [],
+  "got": [
+   [
+    "2026-06-01 00:00:00+00:00",
+    "364707.49"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "1305240.87"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "1977768.07"
+   ],
+   [
+    "2026-09-01 00:00:00+00:00",
+    "2713188.81"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "3770331.78"
+   ]
+  ],
+  "want": [
+   [
+    "2026-06-01 00:00:00+00:00",
+    "364707.49"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "1305240.87"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "1977768.07"
+   ],
+   [
+    "2026-09-01 00:00:00+00:00",
+    "2713188.81"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "3770331.78"
+   ]
+  ],
+  "views": [
+   "fct_transactions",
+   "fct_account_fees",
+   "fct_loans",
+   "fct_card_statements",
+   "fct_card_payments",
+   "dim_account"
+  ],
+  "input_tokens": 5540,
+  "output_tokens": 295,
+  "seconds": 8.7
+ },
+ {
+  "id": 21,
+  "level": "medium",
+  "question": "How much cash was withdrawn from ATMs in November 2026?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT SUM(amount_cad) AS total_cash_withdrawn FROM mart.fct_transactions WHERE transaction_date BETWEEN DATE '2026-11-01' AND DATE '2026-11-30' AND transaction_type = 'ATM_WITHDRAWAL' AND channel = 'ATM'",
+  "problems": [],
+  "got": [
+   [
+    "80700.00"
+   ]
+  ],
+  "want": [
+   [
+    "80700.00"
+   ]
+  ],
+  "views": [
+   "fct_transactions",
+   "dim_atm",
+   "fct_loan_applications",
+   "dim_branch",
+   "fct_gl_entries"
+  ],
+  "input_tokens": 5058,
+  "output_tokens": 176,
+  "seconds": 5.9
+ },
+ {
+  "id": 22,
+  "level": "medium",
+  "question": "Total transfer amount by transfer type for completed transfers",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT transfer_type, SUM(amount) AS total_amount FROM mart.fct_transfers WHERE transfer_status = 'COMPLETED' GROUP BY transfer_type",
+  "problems": [],
+  "got": [
+   [
+    "WIRE",
+    "569748.58"
+   ],
+   [
+    "INTERNAL",
+    "567293.84"
+   ],
+   [
+    "ETRANSFER",
+    "261875.48"
+   ]
+  ],
+  "want": [
+   [
+    "WIRE",
+    "569748.58"
+   ],
+   [
+    "INTERNAL",
+    "567293.84"
+   ],
+   [
+    "ETRANSFER",
+    "261875.48"
+   ]
+  ],
+  "views": [
+   "fct_transfers",
+   "fct_transactions",
+   "fct_fraud_alerts",
+   "fct_aml_alerts",
+   "fct_card_transactions",
+   "dim_account",
+   "dim_customer"
+  ],
+  "input_tokens": 8054,
+  "output_tokens": 171,
+  "seconds": 6.4
+ },
+ {
+  "id": 23,
+  "level": "medium",
+  "question": "How much money was sent by wire to sanctioned countries?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT SUM(amount) AS total_wire_to_sanctioned_countries FROM mart.fct_transfers WHERE transfer_type = 'WIRE' AND is_sanctioned_country = TRUE",
+  "problems": [
+   "UndefinedColumn: column \"amount_cad\" does not exist. In mart.fct_transfers use amount instead of amount_cad. mart.fct_transfers has only these columns: transfer_id, transfer_date, initiated_at, completed_at, transfer_type, transfer_status, from_account_id, to_account_id, is_external, destination_country_code, destination_country, is_high_risk_country, is_sanctioned_country, amount, currency_code."
+  ],
+  "got": [
+   [
+    "20510.00"
+   ]
+  ],
+  "want": [
+   [
+    "20510.00"
+   ]
+  ],
+  "views": [
+   "fct_transfers",
+   "fct_aml_alerts",
+   "fct_transactions",
+   "dim_merchant",
+   "dim_account"
+  ],
+  "input_tokens": 8383,
+  "output_tokens": 180,
+  "seconds": 6.4
+ },
+ {
+  "id": 24,
+  "level": "medium",
+  "question": "How much fee income was charged per fee type?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT fee_name, SUM(amount) AS fee_income FROM mart.fct_account_fees WHERE fee_status = 'CHARGED' GROUP BY fee_name",
+  "problems": [],
+  "got": [
+   [
+    "Monthly Account Fee",
+    "22492.50"
+   ]
+  ],
+  "want": [
+   [
+    "Monthly Account Fee",
+    "22492.50"
+   ]
+  ],
+  "views": [
+   "fct_account_fees",
+   "fct_gl_entries",
+   "fct_loan_delinquency",
+   "fct_transactions",
+   "dim_customer",
+   "dim_account"
+  ],
+  "input_tokens": 6218,
+  "output_tokens": 133,
+  "seconds": 5.2
+ },
+ {
+  "id": 25,
+  "level": "medium",
+  "question": "What percentage of account fees were waived?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT round(100.0 * count(*) FILTER (WHERE fee_status = 'WAIVED') / NULLIF(count(*), 0), 2) AS percentage_waived FROM mart.fct_account_fees WHERE fee_date <= DATE '2026-12-21'",
+  "problems": [],
+  "got": [
+   [
+    "19.70"
+   ]
+  ],
+  "want": [
+   [
+    "19.7008547008547009"
+   ]
+  ],
+  "views": [
+   "fct_account_fees",
+   "fct_transactions",
+   "fct_loan_installments",
+   "fct_gl_entries",
+   "dim_account",
+   "fct_loans"
+  ],
+  "input_tokens": 5536,
+  "output_tokens": 145,
+  "seconds": 5.4
+ },
+ {
+  "id": 26,
+  "level": "medium",
+  "question": "How many fraud alerts were raised per month?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT date_trunc('month', alert_date) AS month, COUNT(*) AS fraud_alerts FROM mart.fct_fraud_alerts GROUP BY month ORDER BY month",
+  "problems": [],
+  "got": [
+   [
+    "2026-06-01 00:00:00+00:00",
+    "5"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "30"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "40"
+   ],
+   [
+    "2026-09-01 00:00:00+00:00",
+    "44"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "53"
+   ]
+  ],
+  "want": [
+   [
+    "2026-09-01 00:00:00+00:00",
+    "44"
+   ],
+   [
+    "2026-12-01 00:00:00+00:00",
+    "41"
+   ],
+   [
+    "2026-06-01 00:00:00+00:00",
+    "5"
+   ],
+   [
+    "2026-11-01 00:00:00+00:00",
+    "58"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "30"
+   ]
+  ],
+  "views": [
+   "fct_fraud_alerts",
+   "fct_fraud_cases",
+   "daily_summary",
+   "fct_account_fees",
+   "fct_data_quality_checks"
+  ],
+  "input_tokens": 3845,
+  "output_tokens": 211,
+  "seconds": 6.1
+ },
+ {
+  "id": 27,
+  "level": "medium",
+  "question": "What is the total loss from confirmed fraud cases?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT sum(total_fraud_amount) AS total_loss FROM mart.fct_fraud_cases WHERE case_status = 'CONFIRMED_FRAUD'",
+  "problems": [],
+  "got": [
+   [
+    "215879.85"
+   ]
+  ],
+  "want": [
+   [
+    "215879.85"
+   ]
+  ],
+  "views": [
+   "fct_fraud_cases",
+   "fct_fraud_alerts"
+  ],
+  "input_tokens": 2473,
+  "output_tokens": 122,
+  "seconds": 3.5
+ },
+ {
+  "id": 28,
+  "level": "medium",
+  "question": "What is the average number of hours to close a fraud case, by priority?",
+  "correct": false,
+  "status": "answered",
+  "sql": "SELECT priority, AVG(hours_to_close) AS avg_hours_to_close FROM mart.fct_fraud_cases WHERE case_status = 'CONFIRMED_FRAUD' GROUP BY priority ORDER BY priority",
+  "problems": [],
+  "got": [
+   [
+    "HIGH",
+    "131.5744680851063830"
+   ],
+   [
+    "MEDIUM",
+    "141.3521739130434783"
+   ],
+   [
+    "URGENT",
+    "119.5666666666666667"
+   ]
+  ],
+  "want": [
+   [
+    "MEDIUM",
+    "142.6020408163265306"
+   ],
+   [
+    "URGENT",
+    "131.0871794871794872"
+   ],
+   [
+    "HIGH",
+    "136.7530612244897959"
+   ]
+  ],
+  "views": [
+   "fct_fraud_cases",
+   "fct_account_balance_daily",
+   "fct_fraud_alerts",
+   "dim_customer",
+   "dim_account"
+  ],
+  "input_tokens": 5262,
+  "output_tokens": 176,
+  "seconds": 5.9
+ },
+ {
+  "id": 29,
+  "level": "medium",
+  "question": "How many large cash reports and suspicious transaction reports were made each month?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT date_trunc('month', report_date) AS month, report_type, COUNT(*) AS report_count FROM mart.fct_regulatory_reports WHERE report_type IN ('LCTR', 'STR') GROUP BY month, report_type ORDER BY month, report_type",
+  "problems": [],
+  "got": [
+   [
+    "2026-06-01 00:00:00+00:00",
+    "LCTR",
+    "20"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "LCTR",
+    "30"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "STR",
+    "5"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "LCTR",
+    "37"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "STR",
+    "11"
+   ]
+  ],
+  "want": [
+   [
+    "2026-08-01 00:00:00+00:00",
+    "LCTR",
+    "37"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "STR",
+    "5"
+   ],
+   [
+    "2026-11-01 00:00:00+00:00",
+    "STR",
+    "6"
+   ],
+   [
+    "2026-12-01 00:00:00+00:00",
+    "LCTR",
+    "17"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "STR",
+    "11"
+   ]
+  ],
+  "views": [
+   "fct_regulatory_reports",
+   "fct_aml_alerts",
+   "fct_data_quality_checks",
+   "fct_transactions",
+   "fct_fraud_alerts",
+   "dim_customer"
+  ],
+  "input_tokens": 6464,
+  "output_tokens": 265,
+  "seconds": 8.9
+ },
+ {
+  "id": 30,
+  "level": "medium",
+  "question": "Total interest and total principal received in loan payments",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT sum(interest_paid) AS total_interest, sum(principal_paid) AS total_principal FROM mart.fct_loan_payments WHERE payment_date <= DATE '2026-12-21'",
+  "problems": [],
+  "got": [
+   [
+    "160273.34",
+    "551837.12"
+   ]
+  ],
+  "want": [
+   [
+    "160273.34",
+    "551837.12"
+   ]
+  ],
+  "views": [
+   "fct_loan_payments",
+   "fct_loans",
+   "fct_loan_installments",
+   "fct_transactions",
+   "fct_loan_delinquency"
+  ],
+  "input_tokens": 4148,
+  "output_tokens": 153,
+  "seconds": 5.1
+ },
+ {
+  "id": 31,
+  "level": "medium",
+  "question": "What is the total overdue amount on delinquent loan installments that are still unpaid, by bucket?",
+  "correct": true,
+  "status": "unsure",
+  "sql": "SELECT delinquency_bucket, SUM(overdue_amount) AS total_overdue_amount FROM mart.fct_loan_delinquency WHERE is_open = TRUE AND is_npa = TRUE GROUP BY delinquency_bucket ORDER BY delinquency_bucket",
+  "problems": [
+   "It runs, but: The query does not filter for non-performing (NPA) loans, which are those with 90+ days past due. The result is empty because there are no unpaid loans in the dataset."
+  ],
+  "got": [],
+  "want": [],
+  "views": [
+   "fct_loan_delinquency",
+   "fct_card_statements",
+   "fct_loan_installments",
+   "fct_loans",
+   "dim_customer"
+  ],
+  "input_tokens": 9038,
+  "output_tokens": 327,
+  "seconds": 9.8
+ },
+ {
+  "id": 32,
+  "level": "medium",
+  "question": "How many identity document checks were rejected, by document type?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT document_type, COUNT(*) AS rejected_checks FROM mart.fct_kyc_verifications WHERE verification_status = 'REJECTED' GROUP BY document_type ORDER BY rejected_checks DESC",
+  "problems": [],
+  "got": [
+   [
+    "PR_CARD",
+    "14"
+   ],
+   [
+    "PASSPORT",
+    "12"
+   ],
+   [
+    "DRIVERS_LICENCE",
+    "10"
+   ],
+   [
+    "PROVINCIAL_ID",
+    "9"
+   ],
+   [
+    "BUSINESS_LICENCE",
+    "3"
+   ]
+  ],
+  "want": [
+   [
+    "ARTICLES_OF_INCORP",
+    "1"
+   ],
+   [
+    "BUSINESS_LICENCE",
+    "3"
+   ],
+   [
+    "DRIVERS_LICENCE",
+    "10"
+   ],
+   [
+    "PASSPORT",
+    "12"
+   ],
+   [
+    "PR_CARD",
+    "14"
+   ]
+  ],
+  "views": [
+   "fct_kyc_verifications",
+   "fct_loan_applications",
+   "dim_customer"
+  ],
+  "input_tokens": 3612,
+  "output_tokens": 176,
+  "seconds": 5.4
+ },
+ {
+  "id": 33,
+  "level": "medium",
+  "question": "Pichle 90 din mein har mahine kitne naye customers aaye?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT date_trunc('month', onboarding_date) AS month, COUNT(customer_id) AS new_customers FROM mart.dim_customer WHERE onboarding_date BETWEEN DATE '2026-12-21' - 90 AND DATE '2026-12-21' GROUP BY month ORDER BY month",
+  "problems": [
+   "UndefinedColumn: column \"customer_id\" does not exist. customer_id is a column of mart.dim_account, not of the views in this query. mart.daily_summary has only these columns: summary_date, new_customers, posted_transactions, failed_transactions, money_in_cad, money_out_cad, card_purchases, card_spend_cad, card_declines, successful_logins, failed_logins, fraud_alerts, aml_alerts.",
+   "It runs, but: The query filters customers who joined after 2026-12-21, which is incorrect. It should filter customers who joined within the last 90 days from today, 2026-12-21."
+  ],
+  "got": [
+   [
+    "2026-09-01 00:00:00+00:00",
+    "63"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "260"
+   ],
+   [
+    "2026-11-01 00:00:00+00:00",
+    "278"
+   ],
+   [
+    "2026-12-01 00:00:00+00:00",
+    "160"
+   ]
+  ],
+  "want": [
+   [
+    "2026-11-01 00:00:00+00:00",
+    "278"
+   ],
+   [
+    "2026-09-01 00:00:00+00:00",
+    "52"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "260"
+   ],
+   [
+    "2026-12-01 00:00:00+00:00",
+    "160"
+   ]
+  ],
+  "views": [
+   "dim_customer",
+   "fct_loan_delinquency",
+   "daily_summary",
+   "fct_card_statements",
+   "dim_account"
+  ],
+  "input_tokens": 12871,
+  "output_tokens": 384,
+  "seconds": 11.7
+ },
+ {
+  "id": 34,
+  "level": "medium",
+  "question": "Kis branch ka cash sab se zyada kam nikla? Total variance ke hisaab se worst 5 branches batao.",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT branch_name, SUM(variance_amount) AS total_variance FROM mart.fct_teller_recon GROUP BY branch_name ORDER BY total_variance ASC LIMIT 5",
+  "problems": [],
+  "got": [
+   [
+    "Calgary - Main Street",
+    "-370.18"
+   ],
+   [
+    "Quebec City - Downtown",
+    "-315.44"
+   ],
+   [
+    "Toronto - Mall",
+    "-305.58"
+   ],
+   [
+    "Kitchener - Main Street",
+    "-269.62"
+   ],
+   [
+    "Ottawa - Centre",
+    "-264.71"
+   ]
+  ],
+  "want": [
+   [
+    "Calgary - Main Street",
+    "-370.18"
+   ],
+   [
+    "Quebec City - Downtown",
+    "-315.44"
+   ],
+   [
+    "Toronto - Mall",
+    "-305.58"
+   ],
+   [
+    "Kitchener - Main Street",
+    "-269.62"
+   ],
+   [
+    "Ottawa - Centre",
+    "-264.71"
+   ]
+  ],
+  "views": [
+   "fct_teller_recon",
+   "dim_atm",
+   "fct_transactions",
+   "dim_branch"
+  ],
+  "input_tokens": 4200,
+  "output_tokens": 174,
+  "seconds": 5.7
+ },
+ {
+  "id": 35,
+  "level": "hard",
+  "question": "What was the total closing balance of CAD deposit accounts on 30 November 2026?",
+  "correct": false,
+  "status": "answered",
+  "sql": "SELECT SUM(closing_balance) AS total_closing_balance FROM mart.fct_account_balance_daily WHERE balance_date = '2026-11-30' AND product_type = 'SAVINGS' AND account_class = 'DEPOSIT' AND currency_code = 'CAD'",
+  "problems": [
+   "The filter product_type = 'SAVINGS' hides rows, and the question does not say 'savings'. If the question means this in other words, send the same query again. If not, remove the filter so that all rows are counted.",
+   "'DEPOSIT' is not a value of product_type. Its values are: BUSINESS, CHEQUING, CREDIT_CARD, RRSP, SAVINGS, TFSA. Use the one the question means, or send the same query again if none fits."
+  ],
+  "got": [
+   [
+    "7467499.49"
+   ]
+  ],
+  "want": [
+   [
+    "41025443.41"
+   ]
+  ],
+  "views": [
+   "fct_account_balance_daily",
+   "dim_account",
+   "fct_transactions",
+   "fct_gl_entries",
+   "fct_card_statements"
+  ],
+  "input_tokens": 10715,
+  "output_tokens": 314,
+  "seconds": 10.5
+ },
+ {
+  "id": 36,
+  "level": "hard",
+  "question": "Average current deposit balance per customer age band, in CAD",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT age_band, ROUND(AVG(current_balance_cad), 2) AS avg_deposit_balance FROM mart.dim_customer c JOIN mart.dim_account a ON c.customer_id = a.customer_id WHERE a.account_class = 'DEPOSIT' GROUP BY age_band ORDER BY age_band",
+  "problems": [],
+  "got": [
+   [
+    "25-34",
+    "13347.34"
+   ],
+   [
+    "35-44",
+    "15026.22"
+   ],
+   [
+    "45-54",
+    "17302.05"
+   ],
+   [
+    "55-64",
+    "17545.65"
+   ],
+   [
+    "65+",
+    "15303.79"
+   ]
+  ],
+  "want": [
+   [
+    "25-34",
+    "13347.336338028169"
+   ],
+   [
+    "35-44",
+    "15026.223872437358"
+   ],
+   [
+    "45-54",
+    "17302.053807106599"
+   ],
+   [
+    "55-64",
+    "17545.649145833333"
+   ],
+   [
+    "65+",
+    "15303.792172701950"
+   ]
+  ],
+  "views": [
+   "dim_customer",
+   "dim_account",
+   "fct_account_balance_daily",
+   "fct_transactions",
+   "fct_data_quality_checks"
+  ],
+  "input_tokens": 5629,
+  "output_tokens": 263,
+  "seconds": 8.1
+ },
+ {
+  "id": 37,
+  "level": "hard",
+  "question": "Total outstanding loan principal by customer province",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT mart.dim_customer.province_code, SUM(mart.fct_loans.outstanding_principal) AS total_outstanding_principal FROM mart.fct_loans JOIN mart.dim_customer ON mart.fct_loans.customer_id = mart.dim_customer.customer_id GROUP BY mart.dim_customer.province_code",
+  "problems": [],
+  "got": [
+   [
+    "NS",
+    "978735.56"
+   ],
+   [
+    "QC",
+    "1797695.90"
+   ],
+   [
+    "BC",
+    "708350.38"
+   ],
+   [
+    "SK",
+    "478081.30"
+   ],
+   [
+    "AB",
+    "646862.18"
+   ]
+  ],
+  "want": [
+   [
+    "NS",
+    "978735.56"
+   ],
+   [
+    "QC",
+    "1797695.90"
+   ],
+   [
+    "BC",
+    "708350.38"
+   ],
+   [
+    "SK",
+    "478081.30"
+   ],
+   [
+    "AB",
+    "646862.18"
+   ]
+  ],
+  "views": [
+   "fct_loans",
+   "fct_loan_payments",
+   "fct_loan_installments",
+   "dim_customer",
+   "dim_account"
+  ],
+  "input_tokens": 4988,
+  "output_tokens": 202,
+  "seconds": 6.4
+ },
+ {
+  "id": 38,
+  "level": "hard",
+  "question": "How many fraud alerts came from customers in each segment?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT segment, COUNT(fraud_alert_id) AS fraud_alerts FROM mart.dim_customer JOIN mart.fct_fraud_alerts ON mart.dim_customer.customer_id = mart.fct_fraud_alerts.customer_id GROUP BY segment",
+  "problems": [],
+  "got": [
+   [
+    "COMMERCIAL",
+    "4"
+   ],
+   [
+    "RETAIL",
+    "172"
+   ],
+   [
+    "SENIOR",
+    "18"
+   ],
+   [
+    "STUDENT",
+    "17"
+   ],
+   [
+    "PREMIUM",
+    "15"
+   ]
+  ],
+  "want": [
+   [
+    "COMMERCIAL",
+    "4"
+   ],
+   [
+    "RETAIL",
+    "172"
+   ],
+   [
+    "SENIOR",
+    "18"
+   ],
+   [
+    "STUDENT",
+    "17"
+   ],
+   [
+    "PREMIUM",
+    "15"
+   ]
+  ],
+  "views": [
+   "dim_customer",
+   "fct_fraud_alerts",
+   "daily_summary",
+   "fct_fraud_cases",
+   "fct_data_quality_checks"
+  ],
+  "input_tokens": 4566,
+  "output_tokens": 183,
+  "seconds": 5.7
+ },
+ {
+  "id": 39,
+  "level": "hard",
+  "question": "Which 10 customers spent the most on card purchases? Show the customer number.",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT mart.dim_customer.customer_number, SUM(mart.fct_card_transactions.amount) AS total_spent FROM mart.fct_card_transactions JOIN mart.dim_customer ON mart.fct_card_transactions.customer_id = mart.dim_customer.customer_id WHERE mart.fct_card_transactions.usage_type = 'PURCHASE' AND mart.fct_card_transactions.auth_status = 'APPROVED' GROUP BY mart.dim_customer.customer_number ORDER BY total_spent DESC LIMIT 10",
+  "problems": [
+   "The notes say: For card spending filter usage_type = 'PURCHASE' and auth_status = 'APPROVED'. This query has no filter on auth_status. Add auth_status = 'APPROVED', or send the same query again if the question wants the other rows too."
+  ],
+  "got": [
+   [
+    "C000000029",
+    "15790.65"
+   ],
+   [
+    "C000000108",
+    "10265.61"
+   ],
+   [
+    "C000000125",
+    "8107.13"
+   ],
+   [
+    "C000000827",
+    "7954.38"
+   ],
+   [
+    "C000000184",
+    "6761.97"
+   ]
+  ],
+  "want": [
+   [
+    "C000000029",
+    "15790.65"
+   ],
+   [
+    "C000000108",
+    "10265.61"
+   ],
+   [
+    "C000000125",
+    "8107.13"
+   ],
+   [
+    "C000000827",
+    "7954.38"
+   ],
+   [
+    "C000000184",
+    "6761.97"
+   ]
+  ],
+  "views": [
+   "fct_card_statements",
+   "daily_summary",
+   "fct_card_transactions",
+   "fct_overdraft_usage",
+   "fct_regulatory_reports",
+   "dim_customer",
+   "dim_card"
+  ],
+  "input_tokens": 9277,
+  "output_tokens": 505,
+  "seconds": 14.3
+ },
+ {
+  "id": 40,
+  "level": "hard",
+  "question": "How many loans with a missed installment belong to high risk customers?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT COUNT(*) FILTER (WHERE d.risk_rating = 'HIGH') AS high_risk_loans FROM mart.dim_customer d JOIN mart.fct_loan_delinquency l ON d.customer_id = l.customer_id WHERE l.is_open = TRUE",
+  "problems": [],
+  "got": [
+   [
+    "0"
+   ]
+  ],
+  "want": [
+   [
+    "0"
+   ]
+  ],
+  "views": [
+   "fct_loan_delinquency",
+   "fct_loan_installments",
+   "dim_customer",
+   "fct_fraud_alerts",
+   "fct_teller_recon",
+   "fct_loans"
+  ],
+  "input_tokens": 5113,
+  "output_tokens": 142,
+  "seconds": 6.0
+ },
+ {
+  "id": 41,
+  "level": "hard",
+  "question": "What percentage of fraud alerts are false positives for each rule?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT rule_name, ROUND(100.0 * COUNT(*) FILTER (WHERE alert_status = 'FALSE_POSITIVE') / NULLIF(COUNT(*), 0), 2) AS false_positive_percentage FROM mart.fct_fraud_alerts GROUP BY rule_name ORDER BY rule_name",
+  "problems": [],
+  "got": [
+   [
+    "Card testing",
+    "0.00"
+   ],
+   [
+    "High-risk merchant category",
+    "50.00"
+   ],
+   [
+    "Impossible travel",
+    "78.57"
+   ],
+   [
+    "New device then large transfer",
+    "6.06"
+   ],
+   [
+    "Repeated failed logins",
+    "8.33"
+   ]
+  ],
+  "want": [
+   [
+    "Impossible travel",
+    "78.5714285714285714"
+   ],
+   [
+    "Card testing",
+    "0E-20"
+   ],
+   [
+    "Unusually large amount",
+    "74.6268656716417910"
+   ],
+   [
+    "High-risk merchant category",
+    "50.0000000000000000"
+   ],
+   [
+    "Repeated failed logins",
+    "8.3333333333333333"
+   ]
+  ],
+  "views": [
+   "fct_fraud_alerts",
+   "fct_fraud_cases",
+   "fct_aml_alerts",
+   "dim_customer"
+  ],
+  "input_tokens": 4586,
+  "output_tokens": 244,
+  "seconds": 7.4
+ },
+ {
+  "id": 42,
+  "level": "hard",
+  "question": "What was the bank's net income (income minus expense) per month?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT date_trunc('month', transaction_date) AS month, ROUND(SUM(CASE WHEN gl_type = 'INCOME' THEN net_amount ELSE 0 END) - SUM(CASE WHEN gl_type = 'EXPENSE' THEN net_amount ELSE 0 END), 2) AS net_income FROM mart.fct_gl_entries WHERE transaction_date <= DATE '2026-12-21' GROUP BY month ORDER BY month",
+  "problems": [],
+  "got": [
+   [
+    "2026-06-01 00:00:00+00:00",
+    "0.00"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "1488.97"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "12031.00"
+   ],
+   [
+    "2026-09-01 00:00:00+00:00",
+    "22792.11"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "29405.19"
+   ]
+  ],
+  "want": [
+   [
+    "2026-11-01 00:00:00+00:00",
+    "38979.59"
+   ],
+   [
+    "2026-07-01 00:00:00+00:00",
+    "1488.97"
+   ],
+   [
+    "2026-09-01 00:00:00+00:00",
+    "22792.11"
+   ],
+   [
+    "2026-08-01 00:00:00+00:00",
+    "12031.00"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "29405.19"
+   ]
+  ],
+  "views": [
+   "fct_gl_entries",
+   "fct_teller_recon",
+   "fct_transactions",
+   "dim_branch"
+  ],
+  "input_tokens": 4584,
+  "output_tokens": 279,
+  "seconds": 8.8
+ },
+ {
+  "id": 43,
+  "level": "hard",
+  "question": "How many customers have both a loan and a credit card?",
+  "correct": false,
+  "status": "failed",
+  "sql": "SELECT COUNT(DISTINCT customer_id) AS customer_count FROM mart.fct_loan_applications WHERE application_status = 'APPROVED' INTERSECT SELECT DISTINCT customer_id FROM mart.fct_card_statements WHERE product_code = 'CC_REWARDS' OR product_code = 'CC_STD'",
+  "problems": [
+   "UndefinedColumn: column \"card_type\" does not exist. In mart.fct_loan_applications use product_type instead of card_type. mart.fct_card_statements has only these columns: statement_id, card_id, customer_id, period_start, period_end, statement_date, due_date, previous_balance, purchases_total, payments_total, fees_total, interest_total, closing_balance, minimum_due, credit_limit, utilization_pct, payment_status. mart.fct_loan_applications has only these columns: application_id, submitted_date, submitted_at, decision_at, customer_id, product_code, product_type, branch_id, branch_name, channel, requested_amount, requested_term_months, application_status, approved_amount, approved_rate, credit_score, risk_grade, debt_to_income_ratio.",
+   "'CC_REWARDS' is not a value of product_code. Its values are: LN_AUTO, LN_PERSONAL, MTG_FIXED. Use the one the question means, or send the same query again if none fits.",
+   "UndefinedColumn: column \"product_code\" does not exist. In mart.fct_loan_applications use product_code instead of product_code. mart.fct_card_statements has only these columns: statement_id, card_id, customer_id, period_start, period_end, statement_date, due_date, previous_balance, purchases_total, payments_total, fees_total, interest_total, closing_balance, minimum_due, credit_limit, utilization_pct, payment_status. mart.fct_loan_applications has only these columns: application_id, submitted_date, submitted_at, decision_at, customer_id, product_code, product_type, branch_id, branch_name, channel, requested_amount, requested_term_months, application_status, approved_amount, approved_rate, credit_score, risk_grade, debt_to_income_ratio.",
+   "UndefinedColumn: column \"product_code\" does not exist. In mart.fct_loan_applications use product_code instead of product_code. mart.fct_card_statements has only these columns: statement_id, card_id, customer_id, period_start, period_end, statement_date, due_date, previous_balance, purchases_total, payments_total, fees_total, interest_total, closing_balance, minimum_due, credit_limit, utilization_pct, payment_status. mart.fct_loan_applications has only these columns: application_id, submitted_date, submitted_at, decision_at, customer_id, product_code, product_type, branch_id, branch_name, channel, requested_amount, requested_term_months, application_status, approved_amount, approved_rate, credit_score, risk_grade, debt_to_income_ratio."
+  ],
+  "got": null,
+  "want": [
+   [
+    "126"
+   ]
+  ],
+  "views": [
+   "fct_card_payments",
+   "fct_card_statements",
+   "fct_loan_applications",
+   "dim_card",
+   "dim_account",
+   "dim_customer",
+   "fct_loans"
+  ],
+  "input_tokens": 13656,
+  "output_tokens": 297,
+  "seconds": 10.2
+ },
+ {
+  "id": 44,
+  "level": "hard",
+  "question": "Compare card spending in October and November 2026 by merchant category",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT date_trunc('month', fct_card_transactions.authorization_date) AS month, dim_merchant.category_group AS category, SUM(fct_card_transactions.amount) AS spend_cad FROM mart.fct_card_transactions JOIN mart.dim_merchant ON fct_card_transactions.merchant_id = dim_merchant.merchant_id WHERE fct_card_transactions.authorization_date BETWEEN '2026-10-01' AND '2026-11-30' AND fct_card_transactions.usage_type = 'PURCHASE' AND fct_card_transactions.auth_status = 'APPROVED' GROUP BY month, category ORDER BY month, category",
+  "problems": [
+   "UndefinedColumn: column dim_merchant.merchant_category does not exist. In mart.dim_merchant use is_high_risk_category instead of merchant_category. In mart.fct_card_transactions use merchant_category or is_high_risk_category instead of merchant_category. mart.dim_merchant has only these columns: merchant_id, merchant_name, mcc_code, mcc_description, category_group, is_high_risk_category, city, province_code, country_code. mart.fct_card_transactions has only these columns: card_transaction_id, authorization_date, authorized_at, card_id, card_type, card_network, customer_id, account_id, usage_type, merchant_id, merchant_name, merchant_category, mcc_description, is_high_risk_category, terminal_city, terminal_province, amount, currency_code, entry_mode, is_online, is_international, auth_status, decline_reason, transaction_id."
+  ],
+  "got": [
+   [
+    "2026-10-01 00:00:00+00:00",
+    "Bills",
+    "13678.98"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "Entertainment",
+    "3937.03"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "Financial",
+    "13172.47"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "Food",
+    "142874.38"
+   ],
+   [
+    "2026-10-01 00:00:00+00:00",
+    "Health",
+    "7930.27"
+   ]
+  ],
+  "want": [
+   [
+    "Bills",
+    "13678.98",
+    "17705.54"
+   ],
+   [
+    "Entertainment",
+    "3937.03",
+    "4172.06"
+   ],
+   [
+    "Financial",
+    "13172.47",
+    "18307.42"
+   ],
+   [
+    "Food",
+    "142874.38",
+    "159488.05"
+   ],
+   [
+    "Health",
+    "7930.27",
+    "8477.05"
+   ]
+  ],
+  "views": [
+   "fct_card_transactions",
+   "dim_merchant",
+   "fct_fraud_alerts",
+   "daily_summary",
+   "dim_card"
+  ],
+  "input_tokens": 8242,
+  "output_tokens": 417,
+  "seconds": 12.1
+ },
+ {
+  "id": 45,
+  "level": "hard",
+  "question": "Premium customers ka average credit card utilization kitna hai, latest statement ke hisaab se?",
+  "correct": true,
+  "status": "answered",
+  "sql": "SELECT AVG(utilization_pct) AS avg_utilization FROM mart.fct_card_statements JOIN mart.dim_customer ON mart.fct_card_statements.customer_id = mart.dim_customer.customer_id WHERE mart.dim_customer.segment = 'PREMIUM' AND period_end = (SELECT MAX(period_end) FROM mart.fct_card_statements)",
+  "problems": [],
+  "got": [
+   [
+    "1.6948051948051948"
+   ]
+  ],
+  "want": [
+   [
+    "1.6948051948051948"
+   ]
+  ],
+  "views": [
+   "fct_card_statements",
+   "fct_card_payments",
+   "dim_customer",
+   "fct_loan_applications",
+   "dim_account",
+   "dim_card"
+  ],
+  "input_tokens": 5768,
+  "output_tokens": 170,
+  "seconds": 6.2
+ }
+]

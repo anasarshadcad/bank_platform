@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css?v=4">
+</head>
+<body>
+<main>
+  <header>
+    <div><h1 id="title">Loading…</h1><div class="muted" id="about"></div></div>
+    <div class="bar"><a href="/">Back to chat</a><label><input type="checkbox" id="live"> Refresh every 30 seconds</label><button id="refresh">Refresh</button></div>
+  </header>
+  <div class="pages">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Pages"></div>
+    <div class="bar" id="pagetools"></div>
+  </div>
+  <div id="content"></div>
+  <form class="card add" id="add">
+    <h2>Add to this page</h2>
+    <p class="muted">Name the chart or table and what it shows, one per line. English, Urdu or Roman Urdu.</p>
+    <textarea id="wanted" rows="3" maxlength="4000" required minlength="3" aria-label="Charts and tables to add" placeholder="pie chart of customers per province&#10;table of the top 10 branches by customers&#10;har mahine naye customers ka line chart"></textarea>
+    <div class="bar">
+      <input id="report" list="reports" maxlength="60" placeholder="Report name (optional)" aria-label="Report name, optional"><datalist id="reports"></datalist>
+      <button id="go">Add</button>
+      <span class="muted" id="step" role="status"></span>
+    </div>
+  </form>
+  <p class="muted note" id="note"></p>
+</main>
+<script src="/web/charts.js?v=3"></script>
+<script>
+const id = location.pathname.split("/").pop(), $ = x => document.getElementById(x), base = "/dashboards/" + encodeURIComponent(id);
+const mode = {}; // panel id -> chart | sql | edit: kept when the numbers are refreshed
+let dash, page = location.hash.slice(1) || "first", adding = false;
+
+async function call(url, method = "GET", body) {
+  const r = await fetch(url, body ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { method });
+  const data = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : `The server answered with error ${r.status}`);
+  return data;
+}
+/* Do something that changes the dashboard, then show the result. */
+async function change(url, method, body) {
+  try { const done = await call(url, method, body); await load(true); return done; } catch (e) { $("about").textContent = e.message; }
+}
+/* A click asks "Really?" first, the second click does it. */
+function twice(button, question, action) {
+  const text = button.textContent;
+  button.onclick = () => {
+    if (button.textContent !== text) return action();
+    button.textContent = question;
+    setTimeout(() => (button.textContent = text), 4000);
+  };
+  return button;
+}
+
+/* ---------- pages ---------- */
+function drawTabs() {
+  $("tabs").replaceChildren(...dash.pages.map(p => {
+    const b = el("button", { role: "tab", "aria-selected": p.id === dash.page, "aria-controls": "content" }, p.title);
+    b.append(el("span", { class: "muted" }, " " + p.panels));
+    b.onclick = () => { page = p.id; history.replaceState(null, "", "#" + p.id); load(true); };
+    return b;
+  }));
+  const more = el("button", { class: "plain" }, "+ Page"), rename = el("button", { class: "plain" }, "Rename page"), now = dash.pages.find(p => p.id === dash.page);
+  more.onclick = () => askTitle("", "Name of the new page", async title => { const p = await change(base + "/pages", "POST", { title }); if (p) { page = p.id; history.replaceState(null, "", "#" + p.id); load(true); } });
+  rename.onclick = () => askTitle(now.title, "Name of this page", title => change(`${base}/pages/${now.id}`, "PATCH", { title }));
+  $("pagetools").replaceChildren(more, rename);
+  if (dash.pages.length > 1) {
+    const text = now.panels ? `Delete it and its ${now.panels} panel${now.panels > 1 ? "s" : ""}?` : "Really delete?";
+    $("pagetools").append(twice(el("button", { class: "plain" }, "Delete page"), text, () => change(`${base}/pages/${now.id}`, "DELETE")));
+  }
+}
+function askTitle(value, label, done) {
+  const form = el("form", { class: "bar" }), input = el("input", { "aria-label": label, placeholder: label, maxlength: 60, required: "" }), cancel = el("button", { type: "button", class: "plain" }, "Cancel");
+  input.value = value;
+  form.append(input, el("button", {}, "Save"), cancel);
+  cancel.onclick = drawTabs;
+  form.onsubmit = e => { e.preventDefault(); if (input.value.trim()) done(input.value.trim()); };
+  $("pagetools").replaceChildren(form);
+  input.select();
+  input.focus();
+}
+
+/* ---------- panels ---------- */
+function drawPanel(p) {
+  const m = mode[p.id] || "chart", body = p.body;
+  for (const x of p.tools.querySelectorAll("[data-mode]")) x.setAttribute("aria-pressed", x.dataset.mode === m);
+  if (m === "sql") return body.replaceChildren(el("p", { class: "muted" }, p.question), el("pre", {}, p.sql));
+  if (m === "edit") return body.replaceChildren(editForm(p));
+  if (p.error) return body.replaceChildren(el("p", { class: "muted" }, "This panel could not be loaded. " + p.error));
+  drawChart(body, p.chart, p.result);
+  if (p.chart.note) body.append(el("p", { class: "muted" }, p.chart.note));
+}
+function editForm(p) {
+  const form = el("form", { class: "edit" }), title = el("input", { maxlength: 120, required: "" }), report = el("input", { maxlength: 60, list: "reports", placeholder: "None" }), where = el("select");
+  title.value = p.chart.title;
+  report.value = p.report;
+  for (const x of dash.pages) where.append(el("option", { value: x.id }, x.title));
+  where.value = p.page;
+  for (const [text, field] of [["Title", title], ["Report", report], ["Page", where]]) { const l = el("label", {}, text); l.append(field); form.append(l); }
+  form.append(el("button", {}, "Save"));
+  form.onsubmit = e => { e.preventDefault(); delete mode[p.id]; change(`${base}/panels/${p.id}`, "PATCH", { title: title.value, report: report.value, page: where.value }); };
+  return form;
+}
+function card(p) {
+  const kpi = p.chart.type === "kpi" || p.chart.type === "gauge", box = el("section", { class: "card" + (kpi ? " small" : ""), style: `--w:${p.width}` });
+  const top = el("div", { class: "top" }), tools = el("div", { class: "tools" }), body = el("div", { class: "body" }), possible = p.chart.possible || [];
+  Object.assign(p, { body, tools });
+  if (possible.length > 1) {
+    const pick = el("select", { "aria-label": "Kind of chart" });
+    for (const c of new Set([p.chart.type, ...possible])) pick.append(el("option", { value: c }, CHARTS[c]));
+    pick.value = p.chart.type;
+    pick.onchange = async () => {
+      p.chart.type = pick.value;
+      delete p.chart.note;
+      delete mode[p.id];
+      drawPanel(p);
+      try { await call(`${base}/panels/${p.id}`, "PATCH", { type: pick.value }); } catch (e) { $("about").textContent = e.message; }
+    };
+    tools.append(pick);
+  }
+  for (const [key, text] of [["sql", "SQL"], ["edit", "Edit"]]) {
+    const b = el("button", { "data-mode": key }, text);
+    b.onclick = () => { mode[p.id] = mode[p.id] === key ? "chart" : key; drawPanel(p); };
+    tools.append(b);
+  }
+  tools.append(twice(el("button", {}, "Remove"), "Really remove?", () => change(`${base}/panels/${p.id}`, "DELETE")));
+  top.append(el("h2", {}, p.chart.title), tools);
+  box.append(top, body);
+  return box;
+}
+
+function draw() {
+  $("title").textContent = document.title = dash.title;
+  $("about").textContent = `Data until ${dash.data_until} · refreshed ${new Date(dash.refreshed_at).toLocaleTimeString()}`;
+  $("note").textContent = dash.skipped.length ? "Left out when this dashboard was built, because the agent had no answer it could trust: " + dash.skipped.map(s => s.title).join(", ") + "." : "";
+  drawTabs();
+  const reports = new Map();
+  for (const p of dash.panels) reports.set(p.report, [...(reports.get(p.report) || []), p]);
+  $("content").replaceChildren(...[...reports].map(([name, panels]) => {
+    const part = el("section", { class: "report" }), grid = el("div", { class: "grid" });
+    if (name) part.append(el("h2", {}, name));
+    grid.append(...panels.map(card));
+    part.append(grid);
+    return part;
+  }));
+  $("reports").replaceChildren(...[...reports.keys()].filter(Boolean).map(name => el("option", { value: name })));
+  if (!dash.panels.length) $("content").append(el("p", { class: "muted" }, "This page is empty. Name the charts and tables you want below, or pin an answer from the chat."));
+  dash.panels.forEach(drawPanel); // after the cards are on the page, so their width is known
+}
+
+let latest = 0;
+async function load(always) {
+  if (!always && Object.values(mode).includes("edit")) return; // do not throw away what is being typed
+  const mine = ++latest;
+  $("content").classList.add("loading");
+  try {
+    const data = await call(`${base}?page=${encodeURIComponent(page)}`);
+    if (mine !== latest) return; // another page was opened in the meantime
+    dash = data;
+    page = dash.page;
+    draw();
+  } catch (e) {
+    if (mine !== latest) return;
+    if (dash) $("about").textContent = "Refresh failed, these are the earlier numbers. " + e.message;
+    else { $("title").textContent = "This dashboard could not be opened"; $("about").textContent = e.message; $("add").hidden = true; }
+  }
+  $("content").classList.remove("loading");
+}
+
+/* ---------- adding charts and tables by name ---------- */
+$("add").onsubmit = async e => {
+  e.preventDefault();
+  if (adding || !dash) return;
+  adding = $("go").disabled = true;
+  const start = performance.now(), say = text => ($("step").textContent = text);
+  say("Thinking");
+  try {
+    const r = await fetch(base + "/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: $("wanted").value, page: dash.page, report: $("report").value }) });
+    if (!r.ok) throw new Error(`The server answered with error ${r.status}.`);
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let rest = "", done;
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) break;
+      const lines = (rest + part.value).split("\n");
+      rest = lines.pop();
+      for (const event of lines.filter(Boolean).map(l => JSON.parse(l))) {
+        if (event.type === "error") throw new Error(event.text);
+        if (event.type === "added") done = event;
+        else { say(event.text.slice(0, 140)); if (event.text.startsWith("saved: ")) load(); }
+      }
+    }
+    if (!done) throw new Error("The connection was closed before it was finished.");
+    if (done.added.length) $("wanted").value = done.skipped.map(s => s.question).filter(Boolean).join("\n"); // what did not work stays, to word it differently
+    say(`Added ${done.added.length} in ${((performance.now() - start) / 1000).toFixed(1)}s.` + (done.skipped.length ? " Left out: " + done.skipped.map(s => `${s.title} (${s.reason.split(" Last error:")[0].slice(0, 160)})`).join(" ") : ""));
+  } catch (error) { say(error instanceof TypeError ? "The API cannot be reached. Is it running?" : error.message); }
+  adding = $("go").disabled = false;
+  load();
+};
+
+$("refresh").onclick = () => load(true);
+// refresh by itself, but not in a tab nobody looks at and not while the pointer is reading a chart
+setInterval(() => { if ($("live").checked && !document.hidden && !$("content").matches(":hover")) load(); }, 30000);
+let width = innerWidth, timer;
+addEventListener("resize", () => { if (innerWidth !== width && dash) { width = innerWidth; clearTimeout(timer); timer = setTimeout(() => dash.panels.forEach(p => { if (mode[p.id] !== "edit") drawPanel(p); }), 100); } });
+addEventListener("hashchange", () => { page = location.hash.slice(1) || "first"; load(true); });
+load(true);
+</script>
+</body>
+</html>

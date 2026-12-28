@@ -1,0 +1,15 @@
+# secrets: never commit these
+.env
+*.env
+!.env.example
+
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+
+# created by running the project
+simulator/.backfill_state.json
+chat_agents/catalog/catalog.json
+chat_agents/dashboards/
