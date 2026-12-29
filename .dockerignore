@@ -1,0 +1,12 @@
+**/.env
+**/__pycache__
+**/tests
+**/.backfill_state.json
+.git
+.github
+.venv
+docs
+database
+chat_agents/dashboards
+chat_agents/catalog/catalog.json
+chat_agents/benchmarks/results

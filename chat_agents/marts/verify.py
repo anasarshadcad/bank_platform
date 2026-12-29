@@ -22,10 +22,10 @@ MUST_FAIL = {
 }
 
 
-def main() -> int:
-    env = dotenv_values(CHAT_ENV)
+def main(env: dict | None = None) -> int:
+    env = env or dotenv_values(CHAT_ENV)
     bad = 0
-    with psycopg.connect(host=env["DB_HOST"], port=env["DB_PORT"], dbname=env["DB_NAME"], user=env["DB_USER"],
+    with psycopg.connect(host=env.get("DB_HOST") or "localhost", port=env.get("DB_PORT") or "5432", dbname=env["DB_NAME"], user=env["DB_USER"],
                          password=env["DB_PASSWORD"], connect_timeout=10, autocommit=True) as conn:
         print(f"logged in as {conn.execute('SELECT current_user').fetchone()[0]}\n\nviews (rows, seconds):")
         views = [r[0] for r in conn.execute("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "

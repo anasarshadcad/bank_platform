@@ -25,7 +25,7 @@ from db import MAX_ROWS, pool, run_select
 async def lifespan(app: FastAPI):
     pool.open()
     try:  # the simulator may have added days since the catalog was built: the agents must know what "today" is
-        if dashboard.last_day() > Retriever.load().catalog["data_until"]:
+        if not catalog_build.CATALOG_FILE.exists() or dashboard.last_day() > Retriever.load().catalog["data_until"]:
             build_catalog()
     except Exception as e:
         logging.getLogger("uvicorn.error").warning("Could not check the catalog (%s). Run: python catalog/build.py", e)

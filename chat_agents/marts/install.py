@@ -5,7 +5,9 @@
 
 Uses the admin login from ../simulator/.env, once. The agents' own login goes to chat_agents/.env (a random password is
 generated the first time), so the chat app never holds the admin password. Everything happens in one DB transaction.
+Without that file (in Docker) the admin login comes from the environment, and the agents' password from AGENT_DB_PASSWORD.
 """
+import os
 import secrets
 import sys
 from pathlib import Path
@@ -35,6 +37,8 @@ def connect(env: dict, **extra):
 
 def agent_env(admin: dict) -> dict:
     """The agents' login. Written to chat_agents/.env the first time, then reused."""
+    if os.getenv("AGENT_DB_PASSWORD"):
+        return {**{k: admin.get(k) for k in ("DB_HOST", "DB_PORT", "DB_NAME")}, "DB_USER": ROLE, "DB_PASSWORD": os.environ["AGENT_DB_PASSWORD"]}
     if CHAT_ENV.exists():
         env = dotenv_values(CHAT_ENV)
         if env.get("DB_USER") != ROLE or not env.get("DB_PASSWORD"):
@@ -70,7 +74,7 @@ def install(conn, password: str):
 
 
 def main():
-    admin = dotenv_values(ADMIN_ENV)
+    admin = dotenv_values(ADMIN_ENV) or {k: os.getenv(k) for k in ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD")}
     if not admin.get("DB_NAME"):
         sys.exit(f"Admin login not found: {ADMIN_ENV} needs DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD.")
     env = agent_env(admin)
@@ -83,7 +87,7 @@ def main():
 
     sys.path.insert(0, str(HERE))
     import verify
-    sys.exit(verify.main())
+    sys.exit(verify.main(env))
 
 
 if __name__ == "__main__":

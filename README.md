@@ -1,5 +1,7 @@
 # Bank Platform: a multi-agent text-to-SQL and dashboard system
 
+[![tests](https://github.com/anasarshadcad/bank_platform/actions/workflows/tests.yml/badge.svg)](https://github.com/anasarshadcad/bank_platform/actions/workflows/tests.yml)
+
 Ask a bank's database a question in English, Urdu or Roman Urdu. A LangGraph workflow finds the right tables, writes the SQL, checks it in code, runs it, reviews the result and draws the chart. Describe a dashboard with several pages and it builds every panel, which then refreshes with no LLM involved.
 
 - **Evaluated:** 83% on 30 unseen questions with a local 7B model, scored on query results
@@ -65,9 +67,23 @@ For a dashboard, a **planner** first splits the request into questions. If the r
 
 ## Run it
 
-You need Python 3.11 or newer, PostgreSQL, and [Ollama](https://ollama.com) (or an Anthropic API key).
+The LLM is not part of the setup: install [Ollama](https://ollama.com) and run `ollama pull qwen2.5-coder:7b`, or use an Anthropic API key.
 
-**1. Set up**
+### With Docker
+
+```bash
+git clone https://github.com/anasarshadcad/bank_platform.git
+cd bank_platform
+docker compose up --build
+```
+
+This starts PostgreSQL, creates the bank with 180 days of history, installs the views and the read-only login, and starts both apps. The first start takes several minutes. For a quick look, put `BACKFILL_DAYS=45` in a file named `.env` first. For Claude, put `LLM_PROVIDER=claude` and `ANTHROPIC_API_KEY=...` there.
+
+On Linux, Ollama only listens to the computer itself. Start it with `OLLAMA_HOST=0.0.0.0 ollama serve` so that the containers can reach it, and keep port 11434 closed to the network.
+
+### Without Docker
+
+You need Python 3.11 or newer and PostgreSQL 17 or newer.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -75,35 +91,20 @@ pip install -r simulator/requirements.txt -r chat_agents/requirements.txt
 createdb bank
 psql -d bank -f database/schema.sql
 cp simulator/.env.example simulator/.env      # fill in the database login
-```
 
-**2. Create the bank**
-
-```bash
 cd simulator
-uvicorn main:app --port 8000
+python bootstrap.py                           # creates the bank, and writes chat_agents/.env for the agents
+uvicorn main:app --port 8000                  # optional: the simulator, for live events (POST /sim/start)
 ```
 
-Open http://localhost:8000/docs and run these in order:
-
-| Endpoint | What it does |
-|---|---|
-| `POST /seed/all` | reference data, branches, merchants, rules |
-| `POST /system/partitions/ensure` | monthly partitions |
-| `POST /jobs/backfill` | 180 days of history, about 10 minutes. Follow it with `GET /jobs/backfill/status` |
-| `POST /detect/run` | fraud and AML alerts, cases and reports |
-| `POST /audit/run` | reconciliation and data quality checks |
-| `POST /sim/start` | optional: live events |
-
-**3. Start the agents** in a second terminal, with the same virtual environment
+In a second terminal, with the same virtual environment:
 
 ```bash
-ollama pull qwen2.5-coder:7b
 cd chat_agents
-python marts/install.py        # creates the views and the read-only login, and writes chat_agents/.env
-python catalog/build.py        # describes the views for the retriever
 uvicorn main:app --port 8001
 ```
+
+### First questions
 
 Open http://localhost:8001. Some questions to start with:
 
@@ -129,16 +130,27 @@ Open http://localhost:8001. Some questions to start with:
 
 To use Claude or Langfuse, add their keys to `chat_agents/.env`. The names are in `chat_agents/.env.example`.
 
-**4. Measure it**
+## Tests
 
 ```bash
+pip install -r requirements-dev.txt
+(cd simulator && python -m pytest)      # double entry, reconciliation, data quality, fraud detection
+(cd chat_agents && python -m pytest)    # agent loop, SQL checks, read-only access, dashboards
+```
+
+The 50 tests need no LLM: its replies are scripted, so they check the code around it. Tests that need the database are skipped when there is none. On every push, GitHub Actions creates a bank from an empty database, runs all of them against it, and starts the Docker version.
+
+The accuracy of the LLM is measured separately:
+
+```bash
+cd chat_agents
 python benchmarks/run_eval.py --set test
 ```
 
 ## Folders
 
 ```
-simulator/       FastAPI app that creates and runs the bank
+simulator/       FastAPI app that creates and runs the bank. bootstrap.py does the whole setup
 database/        schema.sql, the 86 tables
 chat_agents/
   marts/         the 30 views, the read-only role, and checks for both
@@ -146,7 +158,9 @@ chat_agents/
   agents/        LangGraph agent, SQL checks, charts, dashboards, tracing
   benchmarks/    questions with correct SQL, and the evaluation script
   web/           chat and dashboards in plain JavaScript and SVG
+  tests/
 docs/            architecture and screenshots
+.github/         the automated tests
 ```
 
 ## Limits
@@ -159,8 +173,8 @@ docs/            architecture and screenshots
 
 ## Next
 
-Larger models on the same test set, Docker and automated evals in CI, then a team of ETL agents (profiling, dbt models, data quality, Airflow) with human approval.
+Larger models on the same test set, then a team of ETL agents (profiling, dbt models, data quality, Airflow) with human approval.
 
 ## Built with
 
-Python, PostgreSQL, FastAPI, LangGraph, Pydantic, sqlglot, Ollama, Claude API, Langfuse, Faker, plain JavaScript and SVG.
+Python, PostgreSQL, FastAPI, LangGraph, Pydantic, sqlglot, Ollama, Claude API, Langfuse, Docker, GitHub Actions, pytest, Faker, plain JavaScript and SVG.

@@ -1,0 +1,91 @@
+# The whole project with one command:   docker compose up --build
+#
+#   http://localhost:8001        chat and dashboards
+#   http://localhost:8000/docs   the simulator
+#
+# The first start also creates the bank, which takes some minutes. The LLM runs outside Docker: Ollama on this computer, or Claude.
+# Every setting below can be changed in a file named .env next to this one, for example BACKFILL_DAYS=45.
+# The passwords are for this demo only: the database has no port outside Docker, and the two apps answer only on this computer.
+
+name: bank_platform
+
+x-app: &app
+  build: .
+  image: bank_platform
+
+x-admin: &admin
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: bank
+  DB_USER: postgres
+  DB_PASSWORD: ${POSTGRES_PASSWORD:-local_admin}
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: bank
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_admin}
+    volumes:
+      - bank_data:/var/lib/postgresql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d bank  # over TCP: only true after schema.sql is loaded
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  setup:  # creates the bank, then stops
+    <<: *app
+    working_dir: /app/simulator
+    command: python bootstrap.py --days ${BACKFILL_DAYS:-180}
+    environment:
+      <<: *admin
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-local_reader}
+    depends_on:
+      db: { condition: service_healthy }
+
+  simulator:
+    <<: *app
+    working_dir: /app/simulator
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    environment: *admin
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck: &health
+      test: python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  chat:
+    <<: *app
+    working_dir: /app/chat_agents
+    command: uvicorn main:app --host 0.0.0.0 --port 8001
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: bank
+      DB_USER: agent_reader  # read-only, and the only login this container knows
+      DB_PASSWORD: ${AGENT_DB_PASSWORD:-local_reader}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-}
+      OLLAMA_HOST: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8001:8001"]
+    volumes:
+      - dashboards:/app/chat_agents/dashboards
+    healthcheck:
+      <<: *health
+      test: python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/health')"
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+volumes:
+  bank_data:
+  dashboards:
