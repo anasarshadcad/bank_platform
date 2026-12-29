@@ -5,16 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/web/style.css?v=4">
+<link rel="stylesheet" href="/web/style.css?v=7">
 </head>
-<body>
+<body class="board">
+<nav id="rail" aria-label="Main">
+  <a class="logo" href="/" aria-label="Teller, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12.5 16 6l11 6.5"/><path d="M9 25v-7M16 25V14M23 25v-5"/></svg></a>
+  <a class="icon" href="/" aria-label="New chat" data-tip="New chat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+  <a class="icon" id="boards" href="/#dashboards" aria-label="Dashboards" data-tip="Dashboards"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg></a>
+</nav>
+<aside id="side">
+  <h2>Pages</h2>
+  <nav id="tabs" aria-label="Pages"></nav>
+  <button id="more" class="plain">+ Page</button>
+</aside>
 <main>
+  <p class="crumbs"><a href="/">Home</a> <span>/</span> <a href="/#dashboards">Dashboards</a></p>
   <header>
     <div><h1 id="title">Loading…</h1><div class="muted" id="about"></div></div>
-    <div class="bar"><a href="/">Back to chat</a><label><input type="checkbox" id="live"> Refresh every 30 seconds</label><button id="refresh">Refresh</button></div>
+    <div class="bar"><label><input type="checkbox" id="live"> Refresh every 30 seconds</label><button id="refresh">Refresh</button></div>
   </header>
   <div class="pages">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Pages"></div>
+    <h2 id="pagename"></h2>
     <div class="bar" id="pagetools"></div>
   </div>
   <div id="content"></div>
@@ -24,13 +35,13 @@
     <textarea id="wanted" rows="3" maxlength="4000" required minlength="3" aria-label="Charts and tables to add" placeholder="pie chart of customers per province&#10;table of the top 10 branches by customers&#10;har mahine naye customers ka line chart"></textarea>
     <div class="bar">
       <input id="report" list="reports" maxlength="60" placeholder="Report name (optional)" aria-label="Report name, optional"><datalist id="reports"></datalist>
-      <button id="go">Add</button>
+      <button id="go" class="main">Add</button>
       <span class="muted" id="step" role="status"></span>
     </div>
   </form>
   <p class="muted note" id="note"></p>
 </main>
-<script src="/web/charts.js?v=3"></script>
+<script src="/web/charts.js?v=4"></script>
 <script>
 const id = location.pathname.split("/").pop(), $ = x => document.getElementById(x), base = "/dashboards/" + encodeURIComponent(id);
 const mode = {}; // panel id -> chart | sql | edit: kept when the numbers are refreshed
@@ -60,15 +71,22 @@ function twice(button, question, action) {
 /* ---------- pages ---------- */
 function drawTabs() {
   $("tabs").replaceChildren(...dash.pages.map(p => {
-    const b = el("button", { role: "tab", "aria-selected": p.id === dash.page, "aria-controls": "content" }, p.title);
-    b.append(el("span", { class: "muted" }, " " + p.panels));
-    b.onclick = () => { page = p.id; history.replaceState(null, "", "#" + p.id); load(true); };
-    return b;
+    const item = el("div"), b = el("button", { class: "page", ...(p.id === dash.page ? { "aria-current": "page" } : {}) });
+    b.append(el("span", {}, p.title), el("small", {}, p.panels));
+    b.onclick = () => { page = p.id; history.replaceState(null, "", "#" + p.id); load(true).then(() => scrollTo(0, 0)); };
+    item.append(b);
+    if (p.id === dash.page) [...document.querySelectorAll(".report > h2")].forEach(h => { // the reports of the open page, to jump to
+      const jump = el("button", { class: "jump" }, h.textContent);
+      jump.onclick = () => h.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      item.append(jump);
+    });
+    return item;
   }));
-  const more = el("button", { class: "plain" }, "+ Page"), rename = el("button", { class: "plain" }, "Rename page"), now = dash.pages.find(p => p.id === dash.page);
+  const more = $("more"), rename = el("button", { class: "plain" }, "Rename page"), now = dash.pages.find(p => p.id === dash.page);
   more.onclick = () => askTitle("", "Name of the new page", async title => { const p = await change(base + "/pages", "POST", { title }); if (p) { page = p.id; history.replaceState(null, "", "#" + p.id); load(true); } });
   rename.onclick = () => askTitle(now.title, "Name of this page", title => change(`${base}/pages/${now.id}`, "PATCH", { title }));
-  $("pagetools").replaceChildren(more, rename);
+  $("pagename").textContent = now.title;
+  $("pagetools").replaceChildren(rename);
   if (dash.pages.length > 1) {
     const text = now.panels ? `Delete it and its ${now.panels} panel${now.panels > 1 ? "s" : ""}?` : "Really delete?";
     $("pagetools").append(twice(el("button", { class: "plain" }, "Delete page"), text, () => change(`${base}/pages/${now.id}`, "DELETE")));
@@ -138,7 +156,6 @@ function draw() {
   $("title").textContent = document.title = dash.title;
   $("about").textContent = `Data until ${dash.data_until} · refreshed ${new Date(dash.refreshed_at).toLocaleTimeString()}`;
   $("note").textContent = dash.skipped.length ? "Left out when this dashboard was built, because the agent had no answer it could trust: " + dash.skipped.map(s => s.title).join(", ") + "." : "";
-  drawTabs();
   const reports = new Map();
   for (const p of dash.panels) reports.set(p.report, [...(reports.get(p.report) || []), p]);
   $("content").replaceChildren(...[...reports].map(([name, panels]) => {
@@ -148,6 +165,7 @@ function draw() {
     part.append(grid);
     return part;
   }));
+  drawTabs();
   $("reports").replaceChildren(...[...reports.keys()].filter(Boolean).map(name => el("option", { value: name })));
   if (!dash.panels.length) $("content").append(el("p", { class: "muted" }, "This page is empty. Name the charts and tables you want below, or pin an answer from the chat."));
   dash.panels.forEach(drawPanel); // after the cards are on the page, so their width is known

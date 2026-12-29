@@ -3,40 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bank data chat</title>
+<title>Teller: ask the bank's data</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/web/style.css?v=4">
+<link rel="stylesheet" href="/web/style.css?v=7">
 </head>
-<body class="chat empty">
-<button id="open" class="icon" aria-controls="side" aria-label="Sidebar" title="Sidebar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9.5 5v14"/></svg></button>
+<body class="chat empty closed">
+<nav id="rail" aria-label="Main">
+  <a class="logo" href="/" aria-label="Teller, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12.5 16 6l11 6.5"/><path d="M9 25v-7M16 25V14M23 25v-5"/></svg></a>
+  <button id="new" class="icon" aria-label="New chat" data-tip="New chat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="open" class="icon" aria-controls="side" aria-expanded="false" aria-label="Chats" data-tip="Chats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H11l-4 4v-4H5z"/><path d="M9 9h6M9 12h4"/></svg></button>
+  <a class="icon" id="boards" href="/#dashboards" aria-label="Dashboards" data-tip="Dashboards"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg></a>
+</nav>
 <aside id="side">
-  <button id="new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
-  <h2>Dashboards</h2>
-  <button id="blank" class="side-button">+ New dashboard</button>
-  <nav id="dashboards" aria-label="Dashboards"></nav>
   <h2>Chats</h2>
-  <nav id="chats" aria-label="Chats"></nav>
+  <div id="chats"></div>
+  <h2>Dashboards</h2>
+  <nav id="dashboards" aria-label="Dashboards"></nav>
 </aside>
 <main class="talk">
+  <div class="topbar">
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="chat" aria-pressed="true">Chat</button>
+      <button type="button" data-view="dashboards" aria-pressed="false">Dashboards</button>
+    </div>
+    <span class="chip" id="status" hidden><i></i><span id="model"></span></span>
+  </div>
   <div id="log" aria-live="polite"></div>
-  <h1 id="hello">
-    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V15M13 27V6M21 27v-9M29 27V10"/></svg><span id="greeting">Hello</span>
-  </h1>
-  <p id="stale" class="problem" role="status" style="width: min(720px, 100% - 32px); box-sizing: border-box; margin-inline: auto" hidden></p>
+  <section id="intro">
+    <svg class="orb" viewBox="0 0 80 80" aria-hidden="true">
+      <defs>
+        <radialGradient id="ball" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#ffd2b8"/><stop offset=".28" stop-color="#ef7a52"/><stop offset=".66" stop-color="#a52f2b"/><stop offset="1" stop-color="#2d0a10"/></radialGradient>
+        <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3d2" stop-opacity=".85"/><stop offset="1" stop-color="#7a1c22" stop-opacity="0"/></linearGradient>
+        <clipPath id="round"><circle cx="40" cy="40" r="38"/></clipPath>
+      </defs>
+      <circle cx="40" cy="40" r="38" fill="url(#ball)"/>
+      <g clip-path="url(#round)" fill="url(#fold)"><path d="M-2 46C14 30 28 34 40 42s28 10 44-6v10C68 58 52 54 40 48S14 42-2 56z"/><path d="M-2 62c16-12 30-8 42-2s26 6 44-6v7C66 72 52 70 40 65S14 62-2 71z" opacity=".7"/></g>
+      <ellipse cx="29" cy="17" rx="13" ry="6" fill="#fff" opacity=".35" transform="rotate(-24 29 17)"/>
+    </svg>
+    <p id="greeting"></p>
+    <h1>Ask the bank anything</h1>
+    <p>Every answer comes with a chart and the SQL behind it</p>
+  </section>
+  <p id="stale" class="problem" role="status" hidden></p>
   <form id="form">
     <textarea id="input" rows="1" maxlength="4000" aria-label="Your question"></textarea>
     <div class="row">
       <div class="modes" role="group" aria-label="What to make">
-        <button type="button" data-mode="chat" aria-pressed="true">Chat</button>
-        <button type="button" data-mode="dashboard" aria-pressed="false">Dashboard</button>
+        <button type="button" data-mode="chat" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H11l-4 4v-4H5z"/></svg>Question</button>
+        <button type="button" data-mode="dashboard" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
       </div>
-      <span id="model" class="muted"></span>
-      <button id="send" class="icon" aria-label="Send" title="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button id="send" class="icon" aria-label="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 4 11l6.5 2.5L13 20z"/><path d="m10.5 13.5 4-4"/></svg></button>
     </div>
   </form>
-  <div id="examples"></div>
+  <section id="below">
+    <div id="examples">
+      <button type="button" data-ask="Har province mein kitne customers hain?" style="--tile: #2f6fe4">
+        <span class="name"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></svg></span>Know your customers</span>
+        <span class="what">Har province mein kitne customers hain?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" data-ask="Which fraud rule has the most false positives?" style="--tile: #7a3fe0">
+        <span class="name"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v6c0 4.5 3 7.5 7 8.5 4-1 7-4 7-8.5V6z"/><path d="m9 12 2.2 2.2L15 10.5"/></svg></span>Watch for fraud</span>
+        <span class="what">Which fraud rule has the most false positives?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" data-ask="Fraud dashboard for the risk team" style="--tile: #d9482f">
+        <span class="name"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg></span>Build a dashboard</span>
+        <span class="what">Fraud dashboard for the risk team<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+    </div>
+    <div id="recent">
+      <h2><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>Recent chats</h2>
+      <ul></ul>
+      <button type="button" class="plain" id="more">See all</button>
+    </div>
+  </section>
+  <section id="gallery">
+    <div class="gallery-top"><h1>Dashboards</h1><button id="blank">New dashboard</button></div>
+    <div id="boardlist"></div>
+  </section>
 </main>
-<script src="/web/charts.js?v=3"></script>
-<script src="/web/chat.js?v=5"></script>
+<script src="/web/charts.js?v=4"></script>
+<script src="/web/chat.js?v=7"></script>
 </body>
 </html>

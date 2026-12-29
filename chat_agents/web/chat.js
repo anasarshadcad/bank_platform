@@ -1,7 +1,6 @@
 /* The chat page. The server streams one JSON object per line: "step" while the agents work, then "answer", "dashboard" or "error". */
 const $ = id => document.getElementById(id);
 const KEY = "bank-chats", KEEP_CHATS = 15, KEEP = 20;
-const EXAMPLES = ["Total card spending per month", "Which fraud rule has the most false positives?", "Har province mein kitne customers hain?", "Fraud dashboard for the risk team"];
 let chats = [], turns = [], dashboards = [], busy = false, mode = "chat", session = newSession();
 // chats are kept in this browser, newest first: { id, title, turns }. The id is also the session in Langfuse.
 try {
@@ -174,6 +173,12 @@ async function loadDashboards() {
   try { dashboards = await call("/dashboards"); } catch { return; }
   $("dashboards").replaceChildren(...dashboards.map(d => el("a", { href: "/view/" + encodeURIComponent(d.id), title: d.request || d.title }, d.title)));
   if (!dashboards.length) $("dashboards").append(el("p", { class: "muted" }, "None yet. Ask for one in the chat."));
+  $("boardlist").replaceChildren(...dashboards.map(d => {
+    const a = el("a", { href: "/view/" + encodeURIComponent(d.id) }), pages = d.pages.length;
+    a.append(el("b", {}, d.title), el("span", {}, `${pages} page${pages === 1 ? "" : "s"}, ${d.panels} panel${d.panels === 1 ? "" : "s"}`), el("time", {}, when(new Date(d.created_at))));
+    return a;
+  }));
+  if (!dashboards.length) $("boardlist").append(el("p", { class: "muted" }, "No dashboards yet. Make an empty one here, or ask for one in the chat."));
 }
 
 $("blank").onclick = () => {
@@ -207,6 +212,7 @@ async function send(text) {
   drawTurn(t);
   toEnd();
   remember();
+  setView("chat"); // puts this chat in the address, so that a reload opens it again
   const handle = event => {
     const follow = atEnd();
     if (event.type === "step") {
@@ -251,33 +257,61 @@ function setBusy(b) {
 
 /* ---------- the empty page ---------- */
 function hello() {
-  const h = new Date().getHours();
-  $("greeting").textContent = h < 5 || h >= 17 ? "Good evening" : h < 12 ? "Good morning" : "Good afternoon";
   $("log").replaceChildren();
   document.body.classList.add("empty");
+  const h = new Date().getHours();
+  $("greeting").textContent = h < 5 || h >= 17 ? "Good evening" : h < 12 ? "Good morning" : "Good afternoon";
 }
-for (const x of EXAMPLES) {
-  const b = el("button", { type: "button" }, x);
-  b.onclick = () => { setMode("chat"); send(x); };
-  $("examples").append(b);
+document.querySelectorAll("[data-ask]").forEach(b => (b.onclick = () => { setMode("chat"); send(b.dataset.ask); }));
+
+/* A chat's id starts with the moment it was started. */
+const started = x => new Date(parseInt(x.id.slice(0, 8), 36));
+function when(d) {
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5), time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return days === 0 ? `Today, ${time}` : days === 1 ? `Yesterday, ${time}` : d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 }
+function drawRecent() {
+  $("recent").hidden = !chats.length;
+  $("more").hidden = chats.length <= 4;
+  $("recent").querySelector("ul").replaceChildren(...chats.slice(0, 4).map(x => {
+    const li = el("li"), b = el("button", { type: "button" });
+    b.append(el("span", {}, x.title), el("time", {}, when(started(x))));
+    b.onclick = () => openChat(x);
+    li.append(b);
+    return li;
+  }));
+}
+
+/* ---------- chat or the list of dashboards ---------- */
+function setView(v) {
+  document.body.classList.toggle("gallery", v === "dashboards");
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  $("boards").classList.toggle("on", v === "dashboards");
+  if (v === "dashboards") loadDashboards(); else turns.forEach(t => t.view?.draw?.());
+  history.replaceState(null, "", v === "dashboards" ? "#dashboards" : turns.length ? "#" + session : location.pathname);
+}
+document.querySelectorAll("[data-view]").forEach(b => (b.onclick = () => setView(b.dataset.view)));
+$("boards").onclick = e => { e.preventDefault(); if (small()) showSide(false); setView("dashboards"); };
+
 function setMode(m) {
   mode = m;
   document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
-  $("input").placeholder = m === "chat" ? "Ask about the bank, in English, Urdu or Roman Urdu" : "What should be on it? One topic, or: Page 1 Customers: pie chart of customers per province, table of ... Page 2 Loans: ...";
+  $("input").placeholder = m === "chat" ? "Ask in English, Urdu or Roman Urdu" : "What should be on it? One topic, or: Page 1 Customers: pie chart of customers per province, table of ... Page 2 Loans: ...";
 }
 document.querySelectorAll("[data-mode]").forEach(b => (b.onclick = () => { setMode(b.dataset.mode); $("input").focus(); }));
 setMode("chat");
 
-/* ---------- the sidebar ---------- */
+/* ---------- the panel with all chats and dashboards ---------- */
 const small = () => innerWidth <= 760;
 function showSide(open) {
   document.body.classList.toggle("closed", !open);
   $("open").setAttribute("aria-expanded", open);
+  if (!small()) try { localStorage.setItem("bank-side", open ? "open" : ""); } catch { /* a private window */ }
 }
 $("open").onclick = () => { showSide(document.body.classList.contains("closed")); turns.forEach(t => t.view?.draw?.()); };
+$("more").onclick = e => { e.stopPropagation(); showSide(true); };
 document.addEventListener("click", e => { if (small() && !e.target.closest("#side, #open")) showSide(false); });
-showSide(!small());
+try { showSide(!small() && localStorage.getItem("bank-side") === "open"); } catch { showSide(false); }
 
 function drawChats() {
   $("chats").replaceChildren(...chats.map(x => {
@@ -295,6 +329,7 @@ function drawChats() {
     return row;
   }));
   if (!chats.length) $("chats").append(el("p", { class: "muted" }, "Your chats will be listed here."));
+  drawRecent();
 }
 function openChat(x) {
   if (busy) return;
@@ -306,6 +341,7 @@ function openChat(x) {
   turns.forEach(t => t.view.draw?.());
   if (small()) showSide(false);
   drawChats();
+  setView("chat");
   toEnd();
 }
 function startNew() {
@@ -314,6 +350,7 @@ function startNew() {
   session = newSession();
   hello();
   drawChats();
+  setView("chat");
   if (small()) showSide(false);
   input.focus();
 }
@@ -321,11 +358,12 @@ function startNew() {
 function checkServer() {
   call("/health").then(h => {
     $("model").textContent = h.llm.split(" / ").pop();
+    $("status").hidden = false;
     const old = !h.charts || !h.pages || typeof CHARTS === "undefined" || Object.keys(CHARTS).some(k => !h.charts.includes(k));
     $("stale").hidden = !(old || h.restart_needed);
     $("stale").textContent = h.restart_needed ? "The Python files changed after the server started. Stop uvicorn with Ctrl+C and start it again."
       : "The server and this page are different versions. Replace all the files of the last update, then restart uvicorn and press Ctrl+F5.";
-  }).catch(() => { /* the next question shows the error */ });
+  }).catch(() => { $("status").hidden = true; /* the next question shows the error */ });
 }
 checkServer();
 addEventListener("focus", checkServer);
@@ -338,7 +376,8 @@ $("form").onsubmit = e => { e.preventDefault(); if (busy) return; const text = i
 $("form").addEventListener("click", e => { if (!e.target.closest("button")) input.focus(); });
 $("new").onclick = startNew;
 
-if (chats.length) openChat(chats[0]); else { hello(); drawChats(); }
+const asked = chats.find(x => "#" + x.id === location.hash), list = location.hash === "#dashboards";
+if (asked) openChat(asked); else { hello(); drawChats(); if (list) setView("dashboards"); }
 loadDashboards();
 let width = innerWidth, timer;
 addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; clearTimeout(timer); timer = setTimeout(() => turns.forEach(t => t.view?.draw?.()), 100); } });

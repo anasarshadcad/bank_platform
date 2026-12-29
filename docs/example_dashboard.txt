@@ -1,0 +1,63 @@
+Bank executive dashboard
+
+Page 1 Overview
+Report: Key numbers
+kpi number of active customers
+kpi total current balance of deposit accounts in CAD
+kpi total outstanding loan principal
+kpi number of open fraud cases
+Report: Trends
+line chart of total card spending per month
+column chart of new customers per month
+Report: Balances and branches
+treemap of total deposits in CAD per product type
+table of the top 10 branches by number of customers
+
+Page 2 Customers
+Report: Key numbers
+kpi number of customers
+kpi number of dormant customers
+gauge of the percentage of customers with a high risk rating
+Report: Who they are
+column chart of customers per age band
+pie chart of customers per province
+donut chart of customers per segment
+Report: Segments in detail
+heatmap of customers by province and segment
+stacked bar chart of customers by segment and risk rating
+
+Page 3 Cards
+Report: Key numbers
+kpi number of active cards
+kpi total approved card purchase amount
+gauge of the percentage of card purchases that are declined
+Report: Spending
+area chart of approved card purchase amount per month
+bar chart of the top 10 merchants by approved card purchase amount
+Report: Usage
+donut chart of cards per card network
+bar chart of the number of card purchases declined for each decline reason
+
+Page 4 Loans
+Report: Key numbers
+kpi number of active loans
+kpi total overdue amount of open delinquencies
+gauge of the percentage of loan applications that are approved
+Report: Portfolio
+heatmap of loans by product type and loan status
+bar chart of outstanding principal per loan product type
+Report: Applications
+line chart of loan applications per month
+column chart of loan applications per risk grade
+
+Page 5 Fraud
+Report: Key numbers
+kpi number of fraud alerts
+kpi total loss from confirmed fraud cases
+gauge of the percentage of fraud alerts that are false positives
+Report: Alerts
+line chart of fraud alerts per month
+bar chart of fraud alerts per rule name
+stacked bar chart of fraud alerts by severity and alert status
+Report: Cases
+table of the 10 confirmed fraud cases with the highest fraud amount

@@ -1,14 +1,20 @@
-# Bank Platform: a simulated bank and the agents that answer questions about it
+# Bank Platform: a multi-agent text-to-SQL and dashboard system
 
-Ask a bank's database a question in English, Urdu or Roman Urdu. A team of LLM agents finds the right tables, writes the SQL, checks it, runs it and draws the chart. Ask for a dashboard and it plans and builds the panels, which then refresh with no LLM involved.
+Ask a bank's database a question in English, Urdu or Roman Urdu. A LangGraph workflow finds the right tables, writes the SQL, checks it in code, runs it, reviews the result and draws the chart. Describe a dashboard with several pages and it builds every panel, which then refreshes with no LLM involved.
 
-There is no public bank database to practise on, so the first half of this project is one: a simulated Canadian bank with 86 PostgreSQL tables, a double-entry ledger, injected fraud and money-laundering cases, and the detectors that look for them.
+- **Evaluated:** 83% on 30 unseen questions with a local 7B model, scored on query results
+- **Guarded:** every query is parsed and checked before it runs, through a read-only database role
+- **Traced:** time, tokens and cost of every step in Langfuse
+
+There is no public bank database to practise on, so the project includes one: a simulated Canadian bank with 86 PostgreSQL tables, a double-entry ledger, injected fraud and money-laundering cases, and the detectors that look for them.
 
 Everything runs on one laptop. The LLM is a 7B model in Ollama, or the Claude API by changing one setting.
 
+**[Watch the demo video on LinkedIn](https://lnkd.in/p/gzpQG8Uz)**
+
 ![Chat: a question, the steps the agents took, the chart](docs/chat.png)
 
-![A dashboard built from one sentence](docs/dashboard.png)
+![A multi-page dashboard built from a plain-text description](docs/dashboard.png)
 
 ## Results
 
@@ -119,7 +125,7 @@ Open http://localhost:8001. Some questions to start with:
   heatmap of loans by product and status
   ```
 
-  A page with only a name is planned by the agent. On the dashboard page you can add pages, add charts by name, rename them and move them.
+  A page with only a name is planned by the agent. [docs/example_dashboard.txt](docs/example_dashboard.txt) is a full example with 5 pages and 37 charts, ready to paste. The pages are listed in the sidebar of the dashboard, where you can add pages, add charts by name, rename them and move them.
 
 To use Claude or Langfuse, add their keys to `chat_agents/.env`. The names are in `chat_agents/.env.example`.
 
@@ -153,7 +159,7 @@ docs/            architecture and screenshots
 
 ## Next
 
-dbt models in place of the views, Airflow for the daily jobs, and a larger test set.
+Larger models on the same test set, Docker and automated evals in CI, then a team of ETL agents (profiling, dbt models, data quality, Airflow) with human approval.
 
 ## Built with
 

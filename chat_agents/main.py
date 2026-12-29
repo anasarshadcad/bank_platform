@@ -252,7 +252,7 @@ def chat(m: Message):
             except psycopg.Error:
                 pass  # the old query does not run any more: answer it as a new question
         if len(m.message) > 1000:
-            return {"type": "error", "text": "That is too long for one question. To build a dashboard from it, switch to Dashboard below the message box."}
+            return {"type": "error", "text": "That is too long for one question. To build a dashboard from it, switch to Dashboard next to the message box."}
         return {"type": "answer", **answer_with_chart(m.message, m.session, ["chat"], previous=m.previous, progress=progress)}
     return StreamingResponse(events(work), media_type="application/x-ndjson", headers={"Cache-Control": "no-store"})
 

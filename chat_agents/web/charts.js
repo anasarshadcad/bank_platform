@@ -79,9 +79,10 @@ function shape(spec, result) {
     const down = series.some(s => s.values.some(v => v > 0));
     order.sort((a, b) => (down ? size(b) - size(a) : size(a) - size(b)));
   }
-  else { // age bands and buckets sort as text, which puts "Under 25" last
+  else { // age bands and buckets: by their first number, "Under 25" before "25-34"
     const first = i => /^(under|less|<)/i.test(String(labels[i]));
-    order.sort((a, b) => first(b) - first(a));
+    const from = i => +(String(labels[i]).replace(/,/g, "").match(/\d+(\.\d+)?/)?.[0] ?? Infinity);
+    order.sort((a, b) => first(b) - first(a) || (from(a) === from(b) ? 0 : from(a) - from(b)));
   }
   return { labels: order.map(i => labels[i]), series: series.map(s => ({ ...s, values: order.map(i => s.values[i]) })) };
 }

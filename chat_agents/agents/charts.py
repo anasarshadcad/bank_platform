@@ -271,6 +271,7 @@ def clean_title(text: str) -> str:
     text = re.sub(r"^\s*(?:please )?(?:make|create|draw|show|give|display)(?: me)?\b", " ", text, flags=re.IGNORECASE)
     text = re.sub(r"^\s*what (?:is|are|was|were) (?:the )?", " ", text, flags=re.IGNORECASE)
     text = re.sub(r"\s+", " ", text).strip(" ?.,:")
+    text = re.sub(r"^(?:tables? of )?the (?=\S+ \S)", "", text, flags=re.IGNORECASE)
     return text[:1].upper() + text[1:]
 
 
