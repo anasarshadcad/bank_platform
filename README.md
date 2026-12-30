@@ -4,13 +4,13 @@
 
 Ask a bank's database a question in English, Urdu or Roman Urdu. A LangGraph workflow finds the right tables, writes the SQL, checks it in code, runs it, reviews the result and draws the chart. Describe a dashboard with several pages and it builds every panel, which then refreshes with no LLM involved.
 
-- **Evaluated:** 83% on 30 unseen questions with a local 7B model, scored on query results
+- **Evaluated:** two local models on 30 unseen questions, scored on query results. The better one gets 87% right, and only one wrong answer went unnoticed
 - **Guarded:** every query is parsed and checked before it runs, through a read-only database role
 - **Traced:** time, tokens and cost of every step in Langfuse
 
 There is no public bank database to practise on, so the project includes one: a simulated Canadian bank with 86 PostgreSQL tables, a double-entry ledger, injected fraud and money-laundering cases, and the detectors that look for them.
 
-Everything runs on one laptop. The LLM is a 7B model in Ollama, or the Claude API by changing one setting.
+Everything runs on one laptop. The LLM is a 9B model in Ollama, or the Claude API by changing one setting.
 
 **[Watch the demo video on LinkedIn](https://lnkd.in/p/gzpQG8Uz)**
 
@@ -20,17 +20,26 @@ Everything runs on one laptop. The LLM is a 7B model in Ollama, or the Claude AP
 
 ## Results
 
+Text-to-SQL on 30 **unseen** questions, both models with the same code on a laptop with an 8 GB RTX 5050:
+
+| | Qwen3.5 9B (default) | Qwen2.5-Coder 7B |
+|---|---|---|
+| Correct | **26 of 30 (87%)** | 25 of 30 (83%) |
+| Wrong, but presented as the answer | **1** | 5 |
+| Wrong or no answer, and the agent did not claim it was right | 3 | 0 |
+| Time per question | 15.2 s | **7.8 s** |
+
+One more correct answer in 30 proves little. The reason to choose the 9B model is the second row: it usually notices when its query does not answer the question, and says so. The 7B model is twice as fast and never noticed. Because a wrong answer can still get through, every answer in the chat shows its SQL.
+
+The rest of the system:
+
 | What was measured | Result |
 |---|---|
-| Text-to-SQL accuracy on 30 **unseen** questions, Qwen2.5-Coder 7B | **25 of 30 (83%)**, 7.5 s per question |
-| The same on the 45 questions used during development | 40 of 45 (89%) |
 | Finding the right views, 20 unseen questions | 18 of 20 |
 | Injected fraud and AML cases caught by the detectors | 148 of 150 |
 | Ledger and balance reconciliation, 3,804 accounts | 0 differences |
 
 A question counts as correct only if the agent's query returns the same numbers as a hand-written query on the same database. How the SQL is written does not matter.
-
-All 5 misses on the unseen questions were wrong answers given with confidence, not errors. This is why every answer in the chat shows its SQL.
 
 ## Architecture
 
@@ -51,9 +60,9 @@ For a dashboard, a **planner** first splits the request into questions. If the r
 
 - **The agents never see the source tables.** They get 30 `mart` views, each with one stated grain and comments on the columns that are easy to misread. The hard part of text-to-SQL is knowing what a row means, so that is solved in SQL, once.
 - **Safety is in the database, not in the prompt.** The agents log in as a role that can only read `mart`, in read-only transactions with a 15 second limit. The chat app never holds the admin password.
-- **Mistakes are caught in code where possible.** The 7B model does not notice its own wrong joins when asked to review them. Parsing the query and comparing it with the join graph does.
+- **Mistakes are caught in code where possible.** A small model does not reliably notice its own wrong joins when asked to review them. Parsing the query and comparing it with the join graph does.
 - **Dashboards store SQL, not numbers.** A refresh reruns the saved queries, so it is fast, free and always gives the same panels.
-- **Development and test questions are separate.** Mistakes on the 45 development questions were read and fixed. The 30 test questions were not used for that, so only their score is quoted as the accuracy.
+- **Development and test questions are separate.** Mistakes on the 45 development questions were read and fixed (the 7B model gets 40 of them right). The 30 test questions were not used for that, so only their score is quoted as the accuracy.
 - **Every question is traced** in Langfuse: each step, its time, tokens and cost, and the thumbs up or down from the chat.
 
 ## The simulated bank
@@ -67,7 +76,7 @@ For a dashboard, a **planner** first splits the request into questions. If the r
 
 ## Run it
 
-The LLM is not part of the setup: install [Ollama](https://ollama.com) and run `ollama pull qwen2.5-coder:7b`, or use an Anthropic API key.
+The LLM is not part of the setup: install [Ollama](https://ollama.com) and run `ollama pull qwen3.5:9b`, or use an Anthropic API key.
 
 ### With Docker
 
@@ -166,14 +175,13 @@ docs/            architecture and screenshots
 ## Limits
 
 - The data is synthetic, and the same person wrote the fraud scenarios and the detectors. The 148 of 150 shows that the pipeline works, not how it would do on real fraud. Some rules are noisy, as they are in real banks: only 26% of impossible-travel alerts were near an injected case.
-- 30 test questions is a small set. Two questions more or fewer move the accuracy by almost 7 points.
-- The last SQL check (counting the wrong rows after a join) was added after the benchmark run above.
-- The accuracy is for the 7B model. Claude is supported, but its accuracy has not been measured yet.
+- 30 test questions is a small set. Two questions more or fewer move the accuracy by almost 7 points, more than the difference between the two models.
+- Claude is supported, but its accuracy has not been measured yet.
 - There are no user accounts. It is meant to run on your own machine.
 
 ## Next
 
-Larger models on the same test set, then a team of ETL agents (profiling, dbt models, data quality, Airflow) with human approval.
+Claude on the same test set, and a team of ETL agents (profiling, dbt models, data quality, Airflow) with human approval.
 
 ## Built with
 

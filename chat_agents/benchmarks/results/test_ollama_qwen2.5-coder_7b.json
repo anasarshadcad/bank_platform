@@ -29,7 +29,7 @@
   ],
   "input_tokens": 11184,
   "output_tokens": 247,
-  "seconds": 39.5
+  "seconds": 23.7
  },
  {
   "id": 2,
@@ -90,7 +90,7 @@
   ],
   "input_tokens": 3362,
   "output_tokens": 112,
-  "seconds": 3.9
+  "seconds": 4.1
  },
  {
   "id": 3,
@@ -117,7 +117,7 @@
   ],
   "input_tokens": 3537,
   "output_tokens": 100,
-  "seconds": 3.5
+  "seconds": 3.9
  },
  {
   "id": 4,
@@ -125,8 +125,9 @@
   "question": "How many cards have been reported lost or stolen?",
   "correct": true,
   "status": "answered",
-  "sql": "SELECT COUNT(*) AS lost_or_stolen_cards FROM mart.dim_customer c JOIN mart.fct_card_transactions ct ON c.customer_id = ct.customer_id WHERE ct.usage_type = 'LOST_OR_STOLEN'",
+  "sql": "SELECT COUNT(DISTINCT ct.card_id) AS lost_or_stolen_cards FROM mart.dim_customer c JOIN mart.fct_card_transactions ct ON c.customer_id = ct.customer_id WHERE ct.usage_type = 'LOST_OR_STOLEN'",
   "problems": [
+   "The question counts card, but this query counts rows of mart.fct_card_transactions, which can have several rows for one of them. Use count(DISTINCT fct_card_transactions.card_id) with mart.fct_card_transactions, or send the same query again if the question really counts card transactions.",
    "UndefinedColumn: column ct.transaction_type does not exist. In mart.dim_customer use customer_type or business_type instead of transaction_type. In mart.fct_card_transactions use card_type or usage_type instead of transaction_type. mart.dim_customer has only these columns: customer_id, customer_number, customer_type, segment, customer_status, onboarding_date, closed_date, last_activity_date, onboarding_channel, home_branch_id, home_branch, city, province_code, age_band, employment_status, annual_income_band, business_type, annual_revenue_band, risk_rating, risk_score, is_pep. mart.fct_card_transactions has only these columns: card_transaction_id, authorization_date, authorized_at, card_id, card_type, card_network, customer_id, account_id, usage_type, merchant_id, merchant_name, merchant_category, mcc_description, is_high_risk_category, terminal_city, terminal_province, amount, currency_code, entry_mode, is_online, is_international, auth_status, decline_reason, transaction_id.",
    "'LOST_OR_STOLEN' is not a value of usage_type. Its values are: ATM_CASH, PURCHASE. Use the one the question means, or send the same query again if none fits."
   ],
@@ -147,9 +148,9 @@
    "fct_data_quality_checks",
    "dim_customer"
   ],
-  "input_tokens": 9534,
-  "output_tokens": 224,
-  "seconds": 7.4
+  "input_tokens": 12049,
+  "output_tokens": 291,
+  "seconds": 10.1
  },
  {
   "id": 5,
@@ -180,7 +181,7 @@
   ],
   "input_tokens": 5743,
   "output_tokens": 114,
-  "seconds": 4.8
+  "seconds": 5.3
  },
  {
   "id": 6,
@@ -236,7 +237,7 @@
   ],
   "input_tokens": 5356,
   "output_tokens": 131,
-  "seconds": 4.8
+  "seconds": 5.9
  },
  {
   "id": 7,
@@ -265,7 +266,7 @@
   ],
   "input_tokens": 4467,
   "output_tokens": 107,
-  "seconds": 4.0
+  "seconds": 4.7
  },
  {
   "id": 8,
@@ -312,7 +313,7 @@
   ],
   "input_tokens": 4537,
   "output_tokens": 149,
-  "seconds": 5.3
+  "seconds": 5.7
  },
  {
   "id": 9,
@@ -341,7 +342,7 @@
   ],
   "input_tokens": 4009,
   "output_tokens": 105,
-  "seconds": 3.8
+  "seconds": 4.5
  },
  {
   "id": 10,
@@ -389,7 +390,7 @@
   ],
   "input_tokens": 5732,
   "output_tokens": 155,
-  "seconds": 5.9
+  "seconds": 6.3
  },
  {
   "id": 11,
@@ -453,7 +454,7 @@
   ],
   "input_tokens": 6357,
   "output_tokens": 265,
-  "seconds": 8.1
+  "seconds": 8.5
  },
  {
   "id": 12,
@@ -522,7 +523,7 @@
   ],
   "input_tokens": 14253,
   "output_tokens": 250,
-  "seconds": 8.7
+  "seconds": 9.7
  },
  {
   "id": 13,
@@ -590,7 +591,7 @@
   ],
   "input_tokens": 11197,
   "output_tokens": 318,
-  "seconds": 10.4
+  "seconds": 11.4
  },
  {
   "id": 14,
@@ -631,7 +632,7 @@
   ],
   "input_tokens": 7641,
   "output_tokens": 239,
-  "seconds": 7.4
+  "seconds": 8.4
  },
  {
   "id": 15,
@@ -696,7 +697,7 @@
   ],
   "input_tokens": 6220,
   "output_tokens": 180,
-  "seconds": 6.3
+  "seconds": 7.0
  },
  {
   "id": 16,
@@ -725,7 +726,7 @@
   ],
   "input_tokens": 6143,
   "output_tokens": 238,
-  "seconds": 7.0
+  "seconds": 7.9
  },
  {
   "id": 17,
@@ -790,7 +791,7 @@
   ],
   "input_tokens": 6576,
   "output_tokens": 211,
-  "seconds": 6.7
+  "seconds": 7.5
  },
  {
   "id": 18,
@@ -830,7 +831,7 @@
   ],
   "input_tokens": 5369,
   "output_tokens": 160,
-  "seconds": 5.6
+  "seconds": 6.3
  },
  {
   "id": 19,
@@ -894,7 +895,7 @@
   ],
   "input_tokens": 5646,
   "output_tokens": 219,
-  "seconds": 7.1
+  "seconds": 7.8
  },
  {
   "id": 20,
@@ -967,7 +968,7 @@
   ],
   "input_tokens": 4993,
   "output_tokens": 190,
-  "seconds": 5.9
+  "seconds": 6.7
  },
  {
   "id": 21,
@@ -1003,7 +1004,7 @@
   ],
   "input_tokens": 6722,
   "output_tokens": 165,
-  "seconds": 6.1
+  "seconds": 6.9
  },
  {
   "id": 22,
@@ -1064,7 +1065,7 @@
   ],
   "input_tokens": 3040,
   "output_tokens": 214,
-  "seconds": 5.7
+  "seconds": 6.6
  },
  {
   "id": 23,
@@ -1083,7 +1084,7 @@
    ],
    [
     "25-34",
-    "189973.83"
+    "191451.85"
    ],
    [
     "55-64",
@@ -1101,7 +1102,7 @@
   "want": [
    [
     "25-34",
-    "189973.83"
+    "191451.85"
    ],
    [
     "35-44",
@@ -1130,7 +1131,7 @@
   ],
   "input_tokens": 8587,
   "output_tokens": 347,
-  "seconds": 9.8
+  "seconds": 10.9
  },
  {
   "id": 24,
@@ -1161,7 +1162,7 @@
   ],
   "input_tokens": 5386,
   "output_tokens": 125,
-  "seconds": 4.8
+  "seconds": 5.3
  },
  {
   "id": 25,
@@ -1209,7 +1210,7 @@
   ],
   "input_tokens": 5472,
   "output_tokens": 190,
-  "seconds": 6.3
+  "seconds": 7.0
  },
  {
   "id": 26,
@@ -1272,7 +1273,7 @@
   ],
   "input_tokens": 5417,
   "output_tokens": 168,
-  "seconds": 5.9
+  "seconds": 6.5
  },
  {
   "id": 27,
@@ -1336,7 +1337,7 @@
   ],
   "input_tokens": 6422,
   "output_tokens": 240,
-  "seconds": 7.9
+  "seconds": 8.5
  },
  {
   "id": 28,
@@ -1388,7 +1389,7 @@
   ],
   "input_tokens": 13939,
   "output_tokens": 367,
-  "seconds": 11.1
+  "seconds": 12.3
  },
  {
   "id": 29,
@@ -1417,7 +1418,7 @@
   ],
   "input_tokens": 4864,
   "output_tokens": 136,
-  "seconds": 4.9
+  "seconds": 5.5
  },
  {
   "id": 30,
@@ -1450,6 +1451,6 @@
   ],
   "input_tokens": 7543,
   "output_tokens": 243,
-  "seconds": 7.5
+  "seconds": 8.2
  }
 ]

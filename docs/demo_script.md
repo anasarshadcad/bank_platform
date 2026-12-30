@@ -25,5 +25,5 @@
 
 - Agents ko source tables kyun nahi dete? (30 mart views, har ek ka ek grain)
 - Galat SQL kaise pakadte ho? (sqlglot se code checks, phir review agent)
-- 83% kaise naapa? (dono queries chala kar results compare, test set alag)
+- 87% kaise naapa? (dono queries chala kar results compare, test set alag)
 - Prompt injection ya DELETE ka kya? (read-only role, sirf mart schema, 15 second limit)

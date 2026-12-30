@@ -2,7 +2,7 @@
 
 Which one is decided in chat_agents/.env:
     LLM_PROVIDER=ollama              # or: claude
-    LLM_MODEL=qwen2.5-coder:7b       # optional, defaults below
+    LLM_MODEL=qwen3.5:9b             # optional, defaults below
 Claude also needs ANTHROPIC_API_KEY (or a login made with `ant auth login`).
 """
 import os
@@ -18,7 +18,7 @@ from agents import tracing
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-DEFAULT_MODEL = {"ollama": "qwen2.5-coder:7b", "claude": "claude-opus-5-6"}
+DEFAULT_MODEL = {"ollama": "qwen3.5:9b", "claude": "claude-opus-5-6"}
 # US dollars per million tokens (input, output), Anthropic list prices of December 2026. A local model costs nothing per token.
 PRICES = {"claude-opus-5-6": (4, 20), "claude-opus-5-5": (4, 20), "claude-opus-4-8": (5, 25), "claude-sonnet-5-6": (2, 10), "claude-sonnet-5-5": (2, 10),
           "claude-haiku-5-5": (0.1, 0.5)}
@@ -92,6 +92,7 @@ def _ask_ollama(system, user, schema, temperature):
     import ollama
     try:
         r = _ollama().chat(model=model_name(), format=schema.model_json_schema(), options={"temperature": temperature, "seed": 1, "num_ctx": CONTEXT_TOKENS},
+                           think=False,  # newer models otherwise think for minutes before every answer. Models that cannot think ignore this
                            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
     except ollama.ResponseError as e:
         hint = f" Run: ollama pull {model_name()}" if e.status_code == 404 else ""

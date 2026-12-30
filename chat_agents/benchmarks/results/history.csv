@@ -1,3 +1,5 @@
 finished_at,model,set,questions,correct,accuracy_pct,answered_but_wrong,seconds_per_question
 2026-12-25T08:32:04,ollama / qwen2.5-coder:7b,test,30,25,83.3,5,7.5
 2026-12-25T08:38:45,ollama / qwen2.5-coder:7b,dev,45,40,88.9,4,6.7
+2026-12-30T08:54:44,ollama / qwen3.5:9b,test,30,26,86.7,1,15.2
+2026-12-30T09:00:03,ollama / qwen2.5-coder:7b,test,30,25,83.3,5,7.8
