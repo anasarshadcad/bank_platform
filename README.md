@@ -41,6 +41,21 @@ The rest of the system:
 
 A question counts as correct only if the agent's query returns the same numbers as a hand-written query on the same database. How the SQL is written does not matter.
 
+## ETL agents (in progress)
+
+A second team of agents builds the warehouse itself, from the 81 source tables up. The first one works: the **Profiler** documents every table (what it holds, what one row means) and finds the business rules its data follows, such as "a credit card always has a credit limit".
+
+- **Code proposes, the LLM judges.** SQL lists every rule that fits the data and counts the exceptions. The LLM decides which ones follow from the meaning of the columns and which only happen to hold. It cannot invent a rule or a column.
+- **Personal data is closed at the source.** The agents' login has column-level grants: PostgreSQL refuses 66 columns, such as names, birth dates and account numbers, whatever SQL a model writes. A new column that sounds personal stops the install until someone decides about it.
+- **Scored against rules it never sees.** The schema holds the bank's rules as CHECK constraints, written before there were any agents. The Profiler is not shown them.
+
+| Qwen3.5 9B, 81 tables, 7.2 s per table | Schema rules found | Rules kept, of all that fit the data |
+|---|---|---|
+| Tables not looked at while building it | **15 of 15** | 71 of 96 |
+| Tables used while building it | 22 of 24 | 114 of 167 |
+
+Only rules that can be seen in the data are counted: an empty table shows nothing. The score says how many real rules were found, not how many of the other kept rules are right, so a person should read the [report](etl_agents/output/PROFILE.md) before using them.
+
 ## Architecture
 
 ![Architecture](docs/architecture.svg)
@@ -145,15 +160,21 @@ To use Claude or Langfuse, add their keys to `chat_agents/.env`. The names are i
 pip install -r requirements-dev.txt
 (cd simulator && python -m pytest)      # double entry, reconciliation, data quality, fraud detection
 (cd chat_agents && python -m pytest)    # agent loop, SQL checks, read-only access, dashboards
+(cd etl_agents && python -m pytest)     # blocked columns, rule finder, scoring
 ```
 
-The 50 tests need no LLM: its replies are scripted, so they check the code around it. Tests that need the database are skipped when there is none. On every push, GitHub Actions creates a bank from an empty database, runs all of them against it, and starts the Docker version.
+The 78 tests need no LLM: its replies are scripted, so they check the code around it. Tests that need the database are skipped when there is none. On every push, GitHub Actions creates a bank from an empty database, runs all of them against it, and starts the Docker version.
 
 The accuracy of the LLM is measured separately:
 
 ```bash
 cd chat_agents
 python benchmarks/run_eval.py --set test
+
+cd ../etl_agents
+python install.py              # once: creates the agents' read-only login
+python -m profiler.agent       # about 10 minutes for 81 tables on the laptop
+python -m profiler.score
 ```
 
 ## Folders
@@ -168,6 +189,7 @@ chat_agents/
   benchmarks/    questions with correct SQL, and the evaluation script
   web/           chat and dashboards in plain JavaScript and SVG
   tests/
+etl_agents/      the team that builds the warehouse. So far: the Profiler, its score, and the policy on personal data
 docs/            architecture and screenshots
 .github/         the automated tests
 ```
@@ -181,7 +203,7 @@ docs/            architecture and screenshots
 
 ## Next
 
-Claude on the same test set, and a team of ETL agents (profiling, dbt models, data quality, Airflow) with human approval.
+Claude on the same test set, and the rest of the ETL team: an architect whose design a person approves, a dbt developer, data quality, Airflow and monitoring. The result will be scored against the 30 hand-written views.
 
 ## Built with
 

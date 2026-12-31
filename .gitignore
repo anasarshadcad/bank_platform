@@ -13,3 +13,5 @@ __pycache__/
 simulator/.backfill_state.json
 chat_agents/catalog/catalog.json
 chat_agents/dashboards/
+etl_agents/output/*.json
+etl_agents/output/*.part

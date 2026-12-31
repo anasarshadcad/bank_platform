@@ -23,6 +23,7 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_NAME: bank
       AGENT_DB_PASSWORD: ci_reader
+      ETL_DB_PASSWORD: ci_etl
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -44,6 +45,13 @@ jobs:
       - name: Test the agents (no LLM needed)
         working-directory: chat_agents
         env: { DB_USER: agent_reader, DB_PASSWORD: ci_reader }
+        run: python -m pytest
+      - name: Create the ETL agents' login
+        working-directory: etl_agents
+        env: { DB_USER: postgres, DB_PASSWORD: ci }
+        run: python install.py
+      - name: Test the ETL agents (no LLM needed)
+        working-directory: etl_agents
         run: python -m pytest
 
   docker:
