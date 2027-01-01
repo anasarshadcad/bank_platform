@@ -1,0 +1,2 @@
+-r ../chat_agents/requirements.txt
+langgraph-checkpoint-sqlite

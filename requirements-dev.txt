@@ -1,4 +1,5 @@
 -r simulator/requirements.txt
 -r chat_agents/requirements.txt
+-r etl_agents/requirements.txt
 pytest
 httpx
