@@ -1,6 +1,7 @@
 import psycopg
 import pytest
 
+from etl_db import BUILDER, connect, login
 from install import source_columns, verify
 from source_policy import BLOCKED, allowed_columns
 
@@ -35,3 +36,8 @@ def test_the_database_refuses_everything_that_is_blocked(bank):
 def test_there_is_no_way_around_it(bank, query):
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         bank.execute(query)
+
+
+def test_the_builder_can_only_write_in_the_warehouse(bank):
+    with connect(login(BUILDER), autocommit=True) as conn:
+        assert verify(conn, allowed_columns(source_columns(bank)), builder=True) == []

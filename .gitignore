@@ -15,4 +15,7 @@ chat_agents/catalog/catalog.json
 chat_agents/dashboards/
 etl_agents/output/*.json
 etl_agents/output/*.part
-etl_agents/output/architect.sqlite*
+etl_agents/output/*.sqlite*
+etl_agents/dbt_project/target/
+etl_agents/dbt_project/logs/
+etl_agents/dbt_project/.user.yml

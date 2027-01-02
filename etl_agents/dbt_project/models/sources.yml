@@ -1,0 +1,91 @@
+version: 2
+sources:
+- name: acct
+  tables:
+  - name: account
+  - name: account_balance_daily
+  - name: account_fee
+  - name: account_holder
+  - name: account_statement
+  - name: account_status_history
+  - name: interest_rate_history
+  - name: overdraft_limit
+  - name: overdraft_usage
+- name: aml
+  tables:
+  - name: aml_alert
+  - name: aml_rule
+  - name: large_cash_report
+  - name: pep_flag
+  - name: sanctions_screening
+  - name: suspicious_txn_report
+  - name: watchlist
+- name: card
+  tables:
+  - name: card
+  - name: card_charge
+  - name: card_payment
+  - name: card_statement
+  - name: card_status_history
+  - name: card_transaction
+- name: cust
+  tables:
+  - name: beneficiary
+  - name: customer
+  - name: customer_address
+  - name: customer_business
+  - name: customer_contact
+  - name: customer_device
+  - name: customer_individual
+  - name: customer_risk_rating
+  - name: kyc_document
+  - name: kyc_verification
+- name: loan
+  tables:
+  - name: collateral
+  - name: credit_check
+  - name: loan_account
+  - name: loan_application
+  - name: loan_delinquency
+  - name: loan_payment
+  - name: loan_prepayment
+  - name: loan_schedule
+  - name: loan_status_history
+- name: ops
+  tables:
+  - name: atm_terminal
+  - name: branch
+  - name: employee
+  - name: region
+  - name: rm_assignment
+  - name: teller_drawer_recon
+- name: ref
+  tables:
+  - name: channel
+  - name: city
+  - name: country
+  - name: currency
+  - name: customer_segment
+  - name: fee_type
+  - name: fx_rate
+  - name: kyc_document_type
+  - name: merchant_category
+  - name: product
+  - name: province
+  - name: transaction_type
+- name: risk
+  tables:
+  - name: fraud_alert
+  - name: fraud_case
+  - name: fraud_case_action
+  - name: fraud_rule
+  - name: login_event
+- name: txn
+  tables:
+  - name: bill_payment
+  - name: gl_account
+  - name: ledger_entry
+  - name: merchant
+  - name: payee
+  - name: transaction
+  - name: transfer

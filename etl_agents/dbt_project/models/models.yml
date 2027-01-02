@@ -1,0 +1,1765 @@
+version: 2
+models:
+- name: dim_account
+  description: A snapshot of active bank accounts including current balances, currency details, ownership structure, and the assigned relationship manager for reporting
+    on account health and branch performance. One row per account
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - account_id
+  columns:
+  - name: account_id
+  - name: product_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: product_id
+  - name: branch_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_branch')
+          field: branch_id
+  - name: currency_code
+  - name: account_status
+  - name: opened_date
+  - name: closed_date
+  - name: current_balance
+  - name: available_balance
+  - name: last_transaction_date
+  - name: currency_name
+  - name: currency_symbol
+  - name: decimal_places
+  - name: currency_is_active
+  - name: customer_id
+  - name: ownership_percent
+  - name: account_holder_added_date
+  - name: limit_amount
+  - name: employee_number
+  - name: job_title
+  - name: hire_date
+  - name: current_balance_cad
+    description: 'current_balance in Canadian dollars. Use this one for sums: current_balance itself is in the currency of currency_code.'
+  - name: available_balance_cad
+    description: 'available_balance in Canadian dollars. Use this one for sums: available_balance itself is in the currency of currency_code.'
+  - name: balance_to_limit_ratio
+    description: The ratio of current balance to the credit limit (if applicable), used to assess utilization rates and potential over-limit risks.
+- name: fct_account_balance_daily
+  description: A daily snapshot of account financial activity and balances, optimized for analysts to calculate revenue trends, monitor liquidity by product or branch,
+    and analyze transaction volume patterns. One row per account per balance date.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - account_id
+        - balance_date
+  columns:
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: balance_date
+  - name: opening_balance
+  - name: closing_balance
+  - name: total_credits
+  - name: total_debits
+  - name: txn_count
+  - name: product_id
+  - name: branch_id
+  - name: opening_balance_cad
+    description: 'opening_balance in Canadian dollars. Use this one for sums: opening_balance itself is in the currency of currency_code.'
+  - name: closing_balance_cad
+    description: 'closing_balance in Canadian dollars. Use this one for sums: closing_balance itself is in the currency of currency_code.'
+  - name: total_credits_cad
+    description: 'total_credits in Canadian dollars. Use this one for sums: total_credits itself is in the currency of currency_code.'
+  - name: total_debits_cad
+    description: 'total_debits in Canadian dollars. Use this one for sums: total_debits itself is in the currency of currency_code.'
+  - name: is_net_creditor
+    description: A flag indicating whether the account had a net positive cash flow (credits exceeded debits) on this date, useful for identifying funding sources
+      or savings growth days.
+  - name: balance_change_pct
+    description: The percentage change in account balance from the start to the end of the day, normalized to handle zero balances without division errors.
+  - name: credit_share_pct
+    description: The proportion of total daily activity that consists of credits, helping analysts distinguish between deposit-heavy days and withdrawal-heavy days.
+- name: fct_account_fee
+  description: A fact table recording every fee assessment event per account, capturing the charged or waived amount, currency, fee type/category/status, and the
+    responsible employee for waiver analysis. One row per individual fee assessment event associated with a specific account.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - account_fee_id
+  columns:
+  - name: account_fee_id
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: fee_date
+  - name: amount
+  - name: currency_code
+  - name: fee_status
+  - name: transaction_id
+  - name: transaction_date
+  - name: product_id
+  - name: branch_id
+  - name: currency_name
+  - name: currency_symbol
+  - name: decimal_places
+  - name: currency_is_active
+  - name: fee_code
+  - name: fee_name
+  - name: fee_category
+  - name: calculation_method
+  - name: default_amount
+  - name: atm_id
+  - name: employee_number
+  - name: job_title
+  - name: hire_date
+  - name: is_waived
+    description: A boolean flag indicating whether the fee was waived by an employee, useful for filtering waiver analysis reports.
+  - name: fee_amount_group
+    description: Categorizes the fee amount into small, medium, or large groups to simplify trend analysis and outlier detection.
+- name: fct_account_statement
+  description: A fact table summarizing periodic financial activity and balance snapshots for bank accounts, optimized for analysts to filter by time, account type,
+    or location, and to aggregate totals such as fees, interest, credits, and debits. One row per statement period for a specific account.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - statement_id
+  columns:
+  - name: statement_id
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: period_start
+  - name: period_end
+  - name: opening_balance
+  - name: closing_balance
+  - name: total_credits
+  - name: total_debits
+  - name: total_fees
+  - name: interest_earned
+  - name: delivery_method
+  - name: product_id
+  - name: branch_id
+  - name: opening_balance_cad
+    description: 'opening_balance in Canadian dollars. Use this one for sums: opening_balance itself is in the currency of currency_code.'
+  - name: closing_balance_cad
+    description: 'closing_balance in Canadian dollars. Use this one for sums: closing_balance itself is in the currency of currency_code.'
+  - name: total_credits_cad
+    description: 'total_credits in Canadian dollars. Use this one for sums: total_credits itself is in the currency of currency_code.'
+  - name: total_debits_cad
+    description: 'total_debits in Canadian dollars. Use this one for sums: total_debits itself is in the currency of currency_code.'
+  - name: total_fees_cad
+    description: 'total_fees in Canadian dollars. Use this one for sums: total_fees itself is in the currency of currency_code.'
+  - name: interest_earned_cad
+    description: 'interest_earned in Canadian dollars. Use this one for sums: interest_earned itself is in the currency of currency_code.'
+  - name: net_flow_cad
+    description: The net cash flow for the period, calculated as total credits minus total debits.
+  - name: is_fee_charged
+    description: A flag indicating whether any fees were charged during this statement period.
+  - name: interest_rate_pct
+    description: The effective interest rate earned on the opening balance for this period, expressed as a percentage.
+- name: fct_account_status_history
+  description: Tracks the chronological history of account status changes to analyze trends in account activation, identify which employees handle specific status
+    updates, and measure response times by branch or role. One row per account status change event.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - history_id
+  columns:
+  - name: history_id
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: new_status
+  - name: changed_at
+  - name: product_id
+  - name: branch_id
+  - name: employee_number
+  - name: job_title
+  - name: role_type
+  - name: hire_date
+  - name: termination_date
+  - name: employee_is_active
+- name: dim_interest_rate_history
+  description: A dimension table defining the historical pricing rules for banking products, where each row represents a specific interest rate policy (by product,
+    rate type, and balance tier) active during a defined time period. One row per unique combination of a product, rate type, and minimum balance tier defining a
+    specific pricing rule valid during a time period.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - rate_id
+  columns:
+  - name: rate_id
+  - name: product_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: product_id
+  - name: rate_type
+  - name: annual_rate
+  - name: tier_min_balance
+  - name: tier_max_balance
+  - name: valid_from
+  - name: valid_to
+  - name: is_current
+  - name: rate_category
+    description: Categorizes the interest rate into low, medium, or high groups to simplify filtering for product pricing reports.
+  - name: tier_width
+    description: Calculates the monetary width of the balance tier range to identify if a pricing rule applies to a narrow or broad segment of customers.
+- name: fct_overdraft_usage
+  description: Records every distinct overdraft event per account, capturing the transaction amount, duration of the overdrawn state, and interest charged to support
+    analysis of overdraft frequency, total exposure by date or product, and resolution timelines. One row per distinct overdraft event recorded for a specific account
+    on a specific date.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - usage_id
+  columns:
+  - name: usage_id
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: usage_date
+  - name: overdrawn_amount
+  - name: days_overdrawn
+  - name: interest_charged
+  - name: resolved_date
+  - name: product_id
+  - name: branch_id
+  - name: overdrawn_amount_cad
+    description: 'overdrawn_amount in Canadian dollars. Use this one for sums: overdrawn_amount itself is in the currency of currency_code.'
+  - name: is_high_interest_event
+    description: A flag indicating whether the overdraft event incurred significant interest charges (greater than $0.50), useful for identifying costly or prolonged
+      incidents.
+  - name: overdrawn_amount_category
+    description: A categorical grouping of the overdraft amount into small, medium, or large buckets to simplify segmentation analysis without needing external thresholds.
+- name: fct_aml_alert
+  description: A fact table summarizing Anti-Money Laundering (AML) alert instances by rule, customer, and account to track suspicious activity volumes, financial
+    exposure, investigation statuses, and the roles of analysts who reviewed or approved each alert. One row per unique AML alert instance identified by a rule for
+    a specific customer/account/transaction combination within a defined time window.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - aml_alert_id
+  columns:
+  - name: aml_alert_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: transaction_id
+  - name: transaction_date
+  - name: alert_period_start
+  - name: alert_period_end
+  - name: total_amount
+  - name: txn_count
+  - name: alert_status
+  - name: triggered_at
+  - name: reviewed_at
+  - name: product_id
+  - name: branch_id
+  - name: aml_rule_code
+  - name: aml_rule_name
+  - name: aml_rule_type
+  - name: aml_rule_description
+  - name: aml_rule_severity
+  - name: threshold_amount
+  - name: lookback_days
+  - name: aml_rule_threshold_params
+  - name: aml_rule_is_active
+  - name: aml_rule_effective_from
+  - name: aml_rule_effective_to
+  - name: employee_number
+  - name: job_title
+  - name: role_type
+  - name: hire_date
+  - name: termination_date
+  - name: employee_is_active
+  - name: home_branch_id
+  - name: atm_id
+  - name: suspicious_txn_report_total_amount
+  - name: str_status
+  - name: suspicious_txn_report_filed_at
+  - name: suspicious_txn_report_fintrac_reference
+  - name: approved_by_employee_number
+  - name: approved_by_employee_job_title
+  - name: approved_by_employee_role_type
+  - name: approved_by_employee_hire_date
+  - name: approved_by_employee_termination_date
+  - name: approved_by_employee_is_active
+  - name: prepared_by_employee_number
+  - name: prepared_by_employee_job_title
+  - name: prepared_by_employee_role_type
+  - name: prepared_by_employee_hire_date
+  - name: prepared_by_employee_termination_date
+  - name: prepared_by_employee_is_active
+  - name: is_high_value_alert
+    description: A flag indicating if the alert involves a transaction amount exceeding $50,000, which typically triggers senior management attention.
+  - name: review_latency_hours
+    description: The number of hours between the alert being triggered and an analyst reviewing it, used to measure investigation speed.
+- name: fct_large_cash_report
+  description: A fact table summarizing FINTRAC-reported cash transactions by amount, date, and filing status to support compliance dashboards and risk analysis.
+    One row per unique cash transaction report identified by a generated lctr_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - lctr_id
+  columns:
+  - name: lctr_id
+  - name: transaction_id
+  - name: transaction_date
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: amount
+  - name: currency_code
+  - name: report_date
+  - name: reporting_deadline
+  - name: filing_status
+  - name: filed_at
+  - name: fintrac_reference
+  - name: currency_name
+  - name: currency_symbol
+  - name: decimal_places
+  - name: currency_is_active
+  - name: home_branch_id
+  - name: account_id
+  - name: atm_id
+  - name: branch_id
+  - name: amount_cad
+    description: 'amount in Canadian dollars. Use this one for sums: amount itself is in the currency of currency_code.'
+  - name: is_overdue
+    description: A flag indicating whether the report was filed after the reporting_deadline, useful for filtering compliance exceptions.
+  - name: is_pending_or_late
+    description: A combined flag identifying reports that are either not yet filed or have been filed late, often used to calculate total compliance risk exposure.
+- name: fct_sanctions_screening
+  description: A fact table recording the outcome of automated sanctions screening checks performed during customer onboarding, enabling analysts to filter by date
+    and status, group by branch or employee role, and sum match scores or count false positives. One row per unique screening event identified by a screening_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - screening_id
+  columns:
+  - name: screening_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: watchlist_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_watchlist')
+          field: watchlist_id
+  - name: screening_date
+  - name: screening_type
+  - name: match_score
+  - name: screening_result
+  - name: reviewed_at
+  - name: home_branch_id
+  - name: job_title
+  - name: role_type
+  - name: review_latency_hours
+    description: The number of hours between the initial screening date and when it was reviewed, used to identify bottlenecks in the review process.
+  - name: is_high_risk_match
+    description: A flag indicating whether the screening returned a high-confidence match (score >= 75), which typically requires immediate escalation to senior compliance
+      staff.
+  - name: match_category
+    description: A categorical grouping of the match score into low, medium, or high risk buckets to simplify reporting on screening confidence levels.
+- name: dim_watchlist
+  description: A dimension table containing current active status and metadata for persons or organizations listed on specific Anti-Money Laundering watchlists, enabling
+    analysts to filter by list type, entity details, listing dates, and high-risk country attributes. One row per unique entity entry on a specific watchlist.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - watchlist_id
+  columns:
+  - name: watchlist_id
+  - name: list_name
+  - name: list_source_id
+  - name: entity_type
+  - name: country_code
+  - name: listed_date
+  - name: delisted_date
+  - name: is_active
+  - name: iso3_code
+  - name: country_name
+  - name: country_is_high_risk
+  - name: is_sanctioned
+  - name: is_sanctioned_entity
+    description: A flag indicating if the entity is both officially sanctioned and located in a high-risk jurisdiction, useful for prioritizing enhanced due diligence.
+- name: dim_card
+  description: A static dimension table containing current physical payment card attributes, lifecycle dates, and associated customer/product identifiers for reporting
+    on card issuance volumes, active card counts by type/network, and credit limit snapshots. One row per active or recently issued physical payment card identified
+    by a unique card_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - card_id
+  columns:
+  - name: card_id
+  - name: card_last4
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: product_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: product_id
+  - name: card_type
+  - name: card_network
+  - name: card_status
+  - name: issued_date
+  - name: activated_date
+  - name: expiry_date
+  - name: credit_limit
+  - name: replaced_card_id
+  - name: branch_id
+  - name: home_branch_id
+  - name: days_since_activation
+    description: The number of days between when the card was issued and when it was first activated by the customer; a value of zero indicates immediate activation.
+  - name: is_new_issuance
+    description: A flag indicating whether the card was activated within one week of issuance, which is a common metric for tracking new customer onboarding success.
+  - name: credit_limit_tier
+    description: Categorizes the card into a risk or marketing segment (small, medium, large) based on the credit limit snapshot to simplify cohort analysis.
+- name: fct_card_charge
+  description: A fact table recording every individual fee and interest charge applied to credit card statements, enabling analysts to sum amounts by date, filter
+    by charge type or category, and analyze trends across currencies and customer cards. One row per unique charge transaction identified by a charge_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - charge_id
+  columns:
+  - name: charge_id
+  - name: card_statement_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_card_statement')
+          field: statement_id
+  - name: charge_type
+  - name: amount
+  - name: charge_date
+  - name: card_id
+  - name: fee_code
+  - name: fee_name
+  - name: fee_category
+  - name: calculation_method
+  - name: default_amount
+  - name: fee_type_currency_code
+  - name: currency_name
+  - name: currency_symbol
+  - name: is_fee
+    description: A boolean flag distinguishing standard fees from interest charges, useful for separating operational costs from cost of funds in reporting.
+  - name: amount_group
+    description: Categorizes the charge amount into small, medium, or large groups to help analysts quickly visualize the distribution of charge sizes without complex
+      bucketing logic.
+- name: fct_card_payment
+  description: Records the specific payment events applied to credit card transactions, capturing the payment amount, date, type (full/partial/minimum/auto), and
+    associated account or ATM location for financial reporting. One row per unique combination of a specific transaction and its corresponding payment event.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - card_payment_id
+  columns:
+  - name: card_payment_id
+  - name: card_statement_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_card_statement')
+          field: statement_id
+  - name: transaction_id
+  - name: transaction_date
+  - name: amount
+  - name: payment_date
+  - name: payment_type
+  - name: card_id
+  - name: account_id
+  - name: atm_id
+  - name: branch_id
+  - name: is_full_payment
+    description: A boolean flag indicating whether the payment cleared the entire outstanding balance, useful for filtering complete payoff events.
+  - name: payment_category
+    description: Categorizes the payment size into small, medium, or large groups to help analysts quickly assess transaction volume distribution.
+  - name: is_auto_pay
+    description: A boolean flag identifying payments made automatically by the system, distinct from manual full, partial, or minimum payments.
+- name: dim_card_statement
+  description: A monthly snapshot of credit card billing cycles containing balance metrics, transaction totals, and payment statuses for financial reporting and trend
+    analysis. One row per credit card statement period.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - statement_id
+  columns:
+  - name: statement_id
+  - name: card_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_card')
+          field: card_id
+  - name: period_end
+  - name: statement_date
+  - name: previous_balance
+  - name: purchases_total
+  - name: payments_total
+  - name: fees_total
+  - name: interest_total
+  - name: closing_balance
+  - name: minimum_due
+  - name: credit_limit
+  - name: payment_status
+  - name: account_id
+  - name: customer_id
+  - name: product_id
+  - name: is_overdue
+    description: A boolean flag indicating if the statement period is overdue, useful for filtering high-risk accounts in reports.
+  - name: utilization_ratio
+    description: The credit utilization percentage (expressed as a decimal), calculated as the closing balance divided by the credit limit, essential for risk scoring.
+  - name: payment_coverage
+    description: The ratio of payments made to the closing balance, indicating how much of the outstanding debt was cleared during this cycle.
+- name: fct_card_status_history
+  description: Tracks the chronological history of credit card status transitions, linking each change event to the specific customer, account, and the employee who
+    processed the action. One row per recorded status change event for a specific card.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - history_id
+  columns:
+  - name: history_id
+  - name: card_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_card')
+          field: card_id
+  - name: old_status
+  - name: new_status
+  - name: changed_at
+  - name: account_id
+  - name: customer_id
+  - name: product_id
+  - name: employee_number
+  - name: job_title
+  - name: role_type
+  - name: hire_date
+  - name: termination_date
+  - name: employee_is_active
+  - name: status_change_type
+    description: Categorizes the event as an 'ACTIVATION' if the card moved to ACTIVE status, otherwise 'OTHER_CHANGE', helping analysts filter for new active cards
+      versus administrative updates.
+- name: fct_card_transaction
+  description: A fact table recording real-time card authorization events with transaction amounts, approval status, decline reasons, and geographic location details
+    to support dashboards on revenue, fraud detection, and regional transaction volume. One row per unique card transaction authorization event identified by a composite
+    key of transaction ID and date (or card transaction ID).
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - card_transaction_id
+        - authorization_date
+  columns:
+  - name: card_transaction_id
+  - name: authorization_date
+  - name: card_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_card')
+          field: card_id
+  - name: merchant_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_merchant')
+          field: merchant_id
+  - name: transaction_id
+  - name: transaction_date
+  - name: amount
+  - name: currency_code
+  - name: original_amount
+  - name: original_currency_code
+  - name: entry_mode
+  - name: is_international
+  - name: is_online
+  - name: auth_status
+  - name: decline_reason
+  - name: authorized_at
+  - name: settled_at
+  - name: account_id
+  - name: customer_id
+  - name: product_id
+  - name: currency_name
+  - name: currency_symbol
+  - name: decimal_places
+  - name: currency_is_active
+  - name: original_currency_name
+  - name: original_currency_symbol
+  - name: original_currency_decimal_places
+  - name: original_currency_is_active
+  - name: city_name
+  - name: postal_prefix
+  - name: latitude
+  - name: longitude
+  - name: province_country_code
+  - name: province_code
+  - name: province_name
+  - name: iso3_code
+  - name: country_name
+  - name: country_is_high_risk
+  - name: is_sanctioned
+  - name: atm_id
+  - name: branch_id
+  - name: original_amount_cad
+    description: 'original_amount in Canadian dollars. Use this one for sums: original_amount itself is in the currency of original_currency_code.'
+  - name: is_fraud_alert
+    description: A flag indicating if the transaction was declined due to suspected fraud, useful for filtering high-risk events in dashboards.
+  - name: decline_category
+    description: Groups specific decline reasons into broader operational categories (liquidity, limits, policy) to simplify trend analysis on rejection causes.
+- name: dim_beneficiary
+  description: A dimension table listing designated beneficiaries, their relationship type, and ownership percentages for specific bank accounts to support reporting
+    on estate planning, gift account distributions, and beneficiary status. One row per unique beneficiary record linked to a specific customer and optionally an
+    account.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - beneficiary_id
+  columns:
+  - name: beneficiary_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: relationship
+  - name: share_percent
+  - name: is_active
+  - name: product_id
+  - name: branch_id
+  - name: home_branch_id
+  - name: relationship_group
+    description: Categorizes the beneficiary into high-level family groups to simplify estate planning reports and risk assessments without needing complex nested
+      logic.
+- name: dim_customer
+  description: A current master record for every bank customer containing their type, status, segment, risk rating, and key demographic/business attributes used for
+    segmentation analysis, compliance filtering, and branch performance reporting. One row per unique customer identified by customer_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - customer_id
+  columns:
+  - name: customer_id
+  - name: customer_number
+  - name: customer_type
+  - name: home_branch_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_branch')
+          field: branch_id
+  - name: customer_status
+  - name: onboarding_date
+  - name: channel_code
+  - name: channel_name
+  - name: segment_code
+  - name: segment_name
+  - name: pep_type
+  - name: pep_flag_country_code
+  - name: flagged_date
+  - name: pep_flag_country_iso3_code
+  - name: pep_flag_country_name
+  - name: pep_flag_country_is_high_risk
+  - name: city_name
+  - name: postal_prefix
+  - name: longitude
+  - name: province_country_code
+  - name: province_name
+  - name: incorporation_country_code
+  - name: business_type
+  - name: industry_code
+  - name: annual_revenue_band
+  - name: citizenship_country_code
+  - name: occupation
+  - name: employment_status
+  - name: annual_income_band
+  - name: is_student
+  - name: customer_individual_country_iso3_code
+  - name: customer_individual_country_name
+  - name: risk_rating
+  - name: risk_score
+  - name: customer_risk_rating_valid_from
+  - name: rm_assignment_assigned_from
+  - name: rm_assignment_assigned_to
+  - name: rm_assignment_employee_number
+  - name: rm_assignment_employee_job_title
+  - name: risk_tier_group
+    description: A categorical grouping of the customer's risk profile based on their numeric risk score, simplifying segmentation logic for analysts.
+- name: dim_customer_contact
+  description: Stores the current, verified contact methods (email, mobile, phone) for each customer along with their primary designation and associated home branch.
+    One row per active contact method for a specific customer.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - contact_id
+  columns:
+  - name: contact_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: contact_type
+  - name: is_primary
+  - name: is_verified
+  - name: valid_from
+  - name: home_branch_id
+  - name: is_active_primary_verified
+    description: A flag indicating the contact method is currently the primary one and has been verified by the bank.
+  - name: contact_age_days
+    description: The number of days since the contact method became valid, used to identify recently added or updated contact details.
+- name: dim_kyc_document
+  description: A dimensional table storing the validity periods, submission metadata, and risk classification attributes for every unique Know Your Customer (KYC)
+    document uploaded by customers to support compliance reporting and dashboard analysis. One row per unique KYC document associated with a specific customer.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - kyc_document_id
+  columns:
+  - name: kyc_document_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: issuing_country_code
+  - name: issue_date
+  - name: expiry_date
+  - name: submitted_at
+  - name: home_branch_id
+  - name: iso3_code
+  - name: country_name
+  - name: country_is_high_risk
+  - name: is_sanctioned
+  - name: kyc_document_type_code
+  - name: kyc_document_type_name
+  - name: document_purpose
+  - name: kyc_document_type_applies_to
+  - name: has_expiry
+  - name: kyc_document_type_is_active
+- name: fct_kyc_verification
+  description: Records the outcome and processing details of every KYC document verification attempt, enabling analysts to track approval rates, review manual vs.
+    automated performance by role, and analyze rejection trends over time. One row per unique KYC document verification attempt.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - verification_id
+  columns:
+  - name: verification_id
+  - name: kyc_document_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_kyc_document')
+          field: kyc_document_id
+  - name: verification_status
+  - name: verification_method
+  - name: verified_at
+  - name: customer_id
+  - name: employee_number
+  - name: branch_id
+  - name: job_title
+  - name: hire_date
+  - name: is_automated_approval
+    description: A flag indicating whether the document was successfully verified automatically, useful for measuring automation success rates.
+  - name: days_since_hire
+    description: The number of days between the employee's hire date and the verification timestamp, used to analyze performance trends for new vs. senior staff.
+- name: fct_credit_check
+  description: A fact table summarizing credit bureau evaluation outcomes for each loan application, enabling analysts to filter by date and location, group by risk
+    grade or bureau source, and aggregate financial metrics like income, debt, and scores. One row per unique credit check event associated with a specific loan application.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - credit_check_id
+  columns:
+  - name: credit_check_id
+  - name: application_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_loan_application')
+          field: application_id
+  - name: bureau_name
+  - name: credit_score
+  - name: debt_to_income_ratio
+  - name: total_existing_debt
+  - name: verified_annual_income
+  - name: risk_grade
+  - name: checked_at
+  - name: customer_id
+  - name: product_id
+  - name: branch_id
+  - name: is_high_debt_risk
+    description: A boolean flag indicating if the applicant has a high debt-to-income ratio (greater than 4.0), which is a common threshold for rejecting loan applications
+      in Canadian retail banking.
+  - name: credit_score_band
+    description: Categorizes the raw credit score into standard industry bands (excellent, good, fair, poor) to simplify reporting and risk segmentation for analysts.
+  - name: income_debt_coverage_ratio
+    description: Calculates the ratio of annual verified income to total monthly existing debt obligations, providing a normalized metric to assess repayment capacity
+      independent of raw debt amounts.
+- name: dim_loan_account
+  description: A snapshot of every active and closed loan account showing current principal, interest terms, collateral details, and geographic location for reporting
+    on portfolio performance, risk exposure, and branch productivity. One row per unique loan account identified by loan_account_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - loan_account_id
+  columns:
+  - name: loan_account_id
+  - name: loan_number
+  - name: application_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_loan_application')
+          field: application_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: product_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: product_id
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: principal_amount
+  - name: interest_rate
+  - name: rate_type
+  - name: term_months
+  - name: payment_frequency
+  - name: disbursement_date
+  - name: first_payment_date
+  - name: maturity_date
+  - name: outstanding_principal
+  - name: loan_status
+  - name: branch_id
+  - name: home_branch_id
+  - name: collateral_type
+  - name: appraised_value
+  - name: appraisal_date
+  - name: lien_registered
+  - name: city_name
+  - name: postal_prefix
+  - name: latitude
+  - name: longitude
+  - name: province_country_code
+  - name: province_code
+  - name: province_name
+  - name: iso3_code
+  - name: country_name
+  - name: country_is_high_risk
+  - name: is_sanctioned
+  - name: loan_to_value_ratio
+    description: The ratio of the current principal balance to the collateral's appraised value, used to assess loan-to-value risk exposure.
+  - name: estimated_monthly_payment
+    description: A simplified estimate of the monthly interest-only payment component based on the current principal and annual interest rate.
+- name: fct_loan_application
+  description: A fact table capturing the lifecycle of every loan application, including requested terms, final approval decisions, amounts, rates, submission timestamps,
+    and the specific channel and employee involved in each interaction. One row per unique loan application identified by application_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - application_id
+  columns:
+  - name: application_id
+  - name: application_number
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: product_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: product_id
+  - name: branch_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_branch')
+          field: branch_id
+  - name: requested_amount
+  - name: requested_term_months
+  - name: purpose
+  - name: application_status
+  - name: submitted_at
+  - name: decision_at
+  - name: approved_amount
+  - name: approved_rate
+  - name: channel_code
+  - name: channel_name
+  - name: home_branch_id
+  - name: employee_number
+  - name: job_title
+  - name: application_duration_hours
+    description: The time elapsed in hours between when the application was submitted and when a decision was made, useful for analyzing processing speed by channel
+      or employee.
+  - name: is_high_value_application
+    description: A flag indicating whether the requested loan amount is considered high value (>= $100,000), which often triggers different risk assessment workflows
+      or executive reporting.
+  - name: loan_to_income_ratio_estimate
+    description: An estimated monthly payment derived from the approved amount and term, assuming a simplified amortization context; note this is a rough proxy for
+      affordability analysis rather than a precise financial calculation.
+- name: fct_loan_delinquency
+  description: A fact table recording every unique instance of a loan account falling into arrears, capturing the duration of delinquency, outstanding overdue balance,
+    associated fees, and the timeline of detection and resolution for each event. One row per unique delinquency event identified on a specific loan account schedule.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - delinquency_id
+  columns:
+  - name: delinquency_id
+  - name: loan_account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_loan_account')
+          field: loan_account_id
+  - name: schedule_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_loan_schedule')
+          field: schedule_id
+  - name: days_past_due
+  - name: overdue_amount
+  - name: delinquency_bucket
+  - name: is_npa
+  - name: late_fee_charged
+  - name: detected_date
+  - name: resolved_date
+  - name: customer_id
+  - name: product_id
+  - name: total_overdue_with_fees
+    description: The total financial exposure for this delinquency event, combining the principal overdue balance and any associated late fees charged.
+- name: fct_loan_payment
+  description: A fact table summarizing every loan payment transaction, detailing the monetary breakdown of principal, interest, and fees alongside payment dates
+    and types to support financial reporting, customer portfolio analysis, and revenue recognition. One row per payment transaction recorded in the system.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - loan_payment_id
+  columns:
+  - name: loan_payment_id
+  - name: loan_account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_loan_account')
+          field: loan_account_id
+  - name: schedule_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_loan_schedule')
+          field: schedule_id
+  - name: transaction_id
+  - name: transaction_date
+  - name: payment_date
+  - name: amount_paid
+  - name: principal_paid
+  - name: interest_paid
+  - name: late_fee_paid
+  - name: payment_type
+  - name: customer_id
+  - name: product_id
+  - name: account_id
+  - name: is_late
+    description: A boolean flag indicating whether the payment included a late fee, useful for filtering delinquent transactions.
+  - name: payment_type_category
+    description: Categorizes the payment into 'FULL_SETTLEMENT' for payoff transactions or 'STANDARD' for regular payments to simplify portfolio analysis.
+  - name: fee_ratio
+    description: Calculates the proportion of fees relative to the principal and interest paid, helping analysts identify high-fee periods or accounts.
+- name: fct_loan_prepayment
+  description: Records every instance where a loan was fully paid off early, capturing the payoff date, total amount settled, any penalties charged, and the updated
+    maturity status for financial reporting and customer lifecycle analysis. One row per unique prepayment event identified by prepayment_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - prepayment_id
+  columns:
+  - name: prepayment_id
+  - name: loan_account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_loan_account')
+          field: loan_account_id
+  - name: loan_payment_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_loan_payment')
+          field: loan_payment_id
+  - name: prepayment_type
+  - name: prepayment_date
+  - name: amount
+  - name: penalty_amount
+  - name: new_maturity_date
+  - name: is_foreclosure
+  - name: customer_id
+  - name: product_id
+  - name: penalty_ratio
+    description: The proportion of the total payoff amount that was paid as a penalty, useful for identifying high-fee prepayments.
+  - name: is_penalty_charged
+    description: A boolean flag indicating whether any penalty fees were applied to this specific prepayment event.
+  - name: prepayment_category
+    description: A categorical grouping of the payoff amount into small, medium, or large buckets for segmenting customer behavior.
+- name: fct_loan_schedule
+  description: A detailed fact table recording every scheduled or historical loan installment, enabling analysts to analyze payment performance, calculate interest/principal
+    splits by date, and track account status trends. One row per scheduled or historical payment installment for a specific loan account.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - schedule_id
+  columns:
+  - name: schedule_id
+  - name: loan_account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_loan_account')
+          field: loan_account_id
+  - name: installment_number
+  - name: due_date
+  - name: principal_due
+  - name: interest_due
+  - name: total_due
+  - name: principal_balance_after
+  - name: installment_status
+  - name: customer_id
+  - name: product_id
+  - name: account_id
+  - name: is_current_installment
+    description: A flag indicating if the payment is currently scheduled (not yet paid or waived), useful for filtering active upcoming obligations.
+  - name: payment_type_group
+    description: Categorizes the size of the principal portion into small, medium, or large groups to analyze payment distribution patterns.
+  - name: interest_share_pct
+    description: The percentage of the total due amount that represents interest, helping analysts quickly identify high-interest periods or loan types.
+- name: fct_loan_status_history
+  description: One row per recorded status change event for a specific loan account, capturing the transition between states (e.g., ACTIVE to DELINQUENT) along with
+    the employee who processed the change and relevant customer/product identifiers. One row per recorded status change event for a specific loan account.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - history_id
+  columns:
+  - name: history_id
+  - name: loan_account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_loan_account')
+          field: loan_account_id
+  - name: old_status
+  - name: new_status
+  - name: changed_at
+  - name: employee_number
+  - name: branch_id
+  - name: job_title
+  - name: customer_id
+  - name: product_id
+  - name: account_id
+  - name: is_delinquency_event
+    description: A flag indicating if this specific event represents a transition into delinquency, which is a critical filter for risk and collections reports.
+  - name: is_resolution_event
+    description: A flag indicating if the loan has been fully paid off, useful for churn analysis and portfolio lifecycle reporting.
+- name: dim_branch
+  description: A master dimension table containing the current operational status, geographic location details, and hierarchical region information for every active
+    bank branch to support filtering by location, grouping by region/status, and aggregating metrics by city or province. One row per active bank branch.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - branch_id
+  columns:
+  - name: branch_id
+  - name: branch_code
+  - name: branch_name
+  - name: open_date
+  - name: branch_status
+  - name: city_name
+  - name: postal_prefix
+  - name: latitude
+  - name: longitude
+  - name: province_country_code
+  - name: province_code
+  - name: province_name
+  - name: province_country_name
+  - name: region_code
+  - name: region_name
+  - name: region_country_code
+  - name: region_level
+- name: fct_teller_drawer_recon
+  description: A daily fact table summarizing teller drawer reconciliation outcomes, including cash movements, balance variances, and resolution status for active
+    employees across all branches. One row per teller drawer reconciliation record for a specific branch, employee, and date.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - recon_id
+  columns:
+  - name: recon_id
+  - name: branch_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_branch')
+          field: branch_id
+  - name: recon_date
+  - name: opening_cash
+  - name: cash_in
+  - name: cash_out
+  - name: expected_closing_cash
+  - name: actual_closing_cash
+  - name: variance_amount
+  - name: recon_status
+  - name: employee_number
+  - name: job_title
+  - name: employee_is_active
+  - name: variance_pct
+    description: The closing cash variance expressed as a percentage of the expected balance, useful for identifying significant relative discrepancies regardless
+      of absolute dollar amount.
+  - name: is_significant_variance
+    description: A flag indicating whether the absolute cash variance exceeds $50, a common threshold for triggering immediate supervisor review or fraud investigation
+      protocols.
+  - name: recon_outcome_group
+    description: A categorical grouping of reconciliation outcomes that simplifies reporting by distinguishing between perfectly balanced drawers, those with resolved
+      issues, and those currently pending resolution.
+- name: fct_fx_rate
+  description: Stores historical and current simulated foreign exchange conversion rates between supported currencies for financial calculations, enabling analysts
+    to analyze rate trends, calculate converted amounts by date, and filter by currency pairs or validity status. One row per unique combination of a source currency,
+    a target currency, and a specific date on which that rate was valid.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - fx_rate_id
+  columns:
+  - name: fx_rate_id
+  - name: from_currency_code
+  - name: to_currency_code
+  - name: rate_date
+  - name: rate
+  - name: from_currency_name
+  - name: from_currency_symbol
+  - name: to_currency_name
+  - name: to_currency_symbol
+  - name: to_currency_is_active
+  - name: is_usd_pair
+    description: A boolean flag identifying if the exchange rate involves the US Dollar, which is often the primary base currency for global reporting and risk analysis.
+  - name: is_major_pair
+    description: A flag indicating if the currency pair involves a major global trading currency (Euro or British Pound) and is not a self-transaction, useful for
+      filtering high-volume liquidity analysis.
+- name: dim_product
+  description: A master catalog defining every unique financial product offered by the bank, including its name, category, type, supported currency details, and standard
+    pricing parameters for reporting on product portfolios. One row per unique financial product definition.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - product_id
+  columns:
+  - name: product_id
+  - name: product_code
+  - name: product_name
+  - name: product_category
+  - name: product_type
+  - name: currency_code
+  - name: default_monthly_fee
+  - name: is_active
+  - name: currency_name
+  - name: currency_symbol
+  - name: is_fees_applicable
+    description: A boolean flag indicating whether the product has a non-zero monthly fee, useful for filtering products that incur recurring costs.
+  - name: fee_tier_group
+    description: Categorizes the product's monthly fee into low, medium, or high tiers to simplify portfolio cost analysis.
+  - name: is_domestic_currency
+    description: A boolean flag identifying products denominated in Canadian Dollars, which is the primary reporting currency for domestic retail banking metrics.
+- name: fct_fraud_alert
+  description: A fact table summarizing real-time fraud detection events by tracking alert scores, investigation statuses, triggered rules, and associated customer/transaction
+    contexts for executive dashboards and operational reporting. One row per unique fraud alert event identified by the system.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - fraud_alert_id
+  columns:
+  - name: fraud_alert_id
+  - name: fraud_case_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_fraud_case')
+          field: fraud_case_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: transaction_id
+  - name: transaction_date
+  - name: card_transaction_id
+  - name: authorization_date
+  - name: login_event_id
+  - name: login_event_at
+  - name: alert_score
+  - name: alert_status
+  - name: triggered_at
+  - name: reviewed_at
+  - name: card_id
+  - name: merchant_id
+  - name: home_branch_id
+  - name: fraud_rule_code
+  - name: fraud_rule_name
+  - name: fraud_rule_type
+  - name: fraud_rule_description
+  - name: fraud_rule_severity
+  - name: fraud_rule_threshold_params
+  - name: fraud_rule_is_active
+  - name: fraud_rule_effective_from
+  - name: fraud_rule_effective_to
+  - name: account_id
+  - name: atm_id
+  - name: branch_id
+  - name: review_latency_hours
+    description: The number of hours between the alert being triggered and it being reviewed, used to measure operational response speed.
+  - name: is_high_severity_confirmed
+    description: A flag indicating if the alert represents a confirmed high or critical risk event, useful for prioritizing executive dashboards.
+  - name: is_velocity_based_alert
+    description: A flag identifying alerts generated by transaction velocity or testing rules, allowing analysts to filter specific behavioral patterns.
+- name: dim_fraud_case
+  description: A dimensional table summarizing the current state and financial impact of every fraud investigation, enabling analysts to filter by status, priority,
+    or date ranges, and to aggregate total losses by analyst, branch, or case type. One row per unique fraud investigation identified by a fraud_case_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - fraud_case_id
+  columns:
+  - name: fraud_case_id
+  - name: case_number
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: case_status
+  - name: priority
+  - name: opened_at
+  - name: closed_at
+  - name: total_fraud_amount
+  - name: employee_number
+  - name: branch_id
+  - name: job_title
+  - name: home_branch_id
+  - name: days_open
+    description: The duration of the investigation in days, calculated as the difference between the closure timestamp and the opening timestamp.
+  - name: is_confirmed_fraud
+    description: A boolean flag indicating whether the case has been confirmed as actual fraud, allowing analysts to quickly filter verified incidents from false
+      positives or open investigations.
+- name: fct_fraud_case_action
+  description: One row per operational response taken by a specific employee on a specific fraud case, enabling analysts to track action volumes, timelines, and staff
+    performance across different roles and branches. One row per unique action taken on a specific fraud case by a specific employee at a specific moment in time.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - action_id
+  columns:
+  - name: action_id
+  - name: fraud_case_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_fraud_case')
+          field: fraud_case_id
+  - name: action_type
+  - name: action_at
+  - name: employee_number
+  - name: branch_id
+  - name: job_title
+  - name: role_type
+  - name: customer_id
+  - name: is_escalation_event
+    description: A flag indicating if the action represents a critical escalation (freezing assets or blocking cards) rather than routine monitoring or closure.
+  - name: action_severity_group
+    description: Categorizes the operational response into severity tiers (High, Medium, Low) to help analysts quickly filter for critical incidents versus routine
+      case closures.
+- name: fct_login_event
+  description: A fact table recording every customer authentication attempt across all channels, capturing success/failure outcomes, device context, and geographic
+    location to analyze login security trends, fraud patterns, and channel adoption. One row per individual login attempt identified by a unique event ID.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - login_event_id
+        - login_at
+  columns:
+  - name: login_event_id
+  - name: login_at
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: country_code
+  - name: login_status
+  - name: failure_reason
+  - name: is_new_device
+  - name: is_new_location
+  - name: channel_code
+  - name: channel_name
+  - name: city_name
+  - name: postal_prefix
+  - name: latitude
+  - name: longitude
+  - name: province_name
+  - name: province_country_name
+  - name: country_name
+  - name: country_is_high_risk
+  - name: is_sanctioned
+  - name: home_branch_id
+  - name: device_type
+  - name: os_name
+  - name: last_seen_at
+  - name: is_trusted
+  - name: is_high_risk_attempt
+    description: A flag indicating if the login attempt originates from a high-risk country, sanctioned region, or involves a new device/location combination that
+      typically triggers fraud alerts.
+  - name: is_trusted_session
+    description: Identifies successful logins from trusted devices and familiar locations, representing low-risk user behavior patterns for analytics.
+  - name: risk_score_bucket
+    description: Categorizes the login event into a risk bucket (critical, elevated, standard) based on geographic risk flags and device/location novelty to simplify
+      dashboard filtering.
+- name: fct_bill_payment
+  description: A fact table summarizing the execution outcome and financial details of individual bill payment attempts, enabling analysts to filter by status, date,
+    and customer, while grouping or summing amounts by payee, account, branch, or ATM. One row per specific bill payment attempt identified by a unique payment ID.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - bill_payment_id
+  columns:
+  - name: bill_payment_id
+  - name: transaction_id
+  - name: transaction_date
+  - name: payee_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_payee')
+          field: payee_id
+  - name: scheduled_date
+  - name: confirmation_number
+  - name: payment_status
+  - name: customer_id
+  - name: account_id
+  - name: atm_id
+  - name: branch_id
+  - name: is_failed
+    description: A boolean flag indicating whether the bill payment attempt failed, useful for filtering error reports.
+- name: fct_ledger_entry
+  description: A fact table summarizing individual accounting entries by transaction date and account to analyze revenue, expense, asset/liability movements, and
+    currency exposure across branches and products. One row per unique ledger entry identified by a combination of transaction ID, date, and sequence number.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - ledger_entry_id
+        - transaction_date
+  columns:
+  - name: ledger_entry_id
+  - name: transaction_id
+  - name: transaction_date
+  - name: entry_seq
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: entry_type
+  - name: amount
+  - name: currency_code
+  - name: product_id
+  - name: branch_id
+  - name: currency_name
+  - name: currency_symbol
+  - name: decimal_places
+  - name: currency_is_active
+  - name: gl_code
+  - name: gl_name
+  - name: gl_type
+  - name: gl_account_is_active
+  - name: atm_id
+  - name: amount_cad
+    description: 'amount in Canadian dollars. Use this one for sums: amount itself is in the currency of currency_code.'
+  - name: is_domestic
+    description: A boolean flag indicating whether the transaction is in Canadian Dollars (domestic) or a foreign currency, useful for filtering domestic vs international
+      activity.
+  - name: is_credit_event
+    description: A flag identifying rows where a credit entry increases an asset or income account, which typically represents revenue recognition or cash inflow
+      in standard accounting logic.
+  - name: amount_cad_normalized
+    description: The transaction amount strictly in Canadian Dollars, set to NULL for foreign currencies to allow analysts to sum only domestic revenue/expense without
+      manual filtering.
+- name: dim_merchant
+  description: A master reference table containing unique merchant entities with their identifiers, names, risk classifications, and geographic locations for aggregating
+    transaction volumes by category, region, or risk status. One row per unique merchant entity as of its last update.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - merchant_id
+  columns:
+  - name: merchant_id
+  - name: merchant_name
+  - name: mcc_code
+  - name: city_name
+  - name: postal_prefix
+  - name: latitude
+  - name: longitude
+  - name: province_country_code
+  - name: province_code
+  - name: province_name
+  - name: iso3_code
+  - name: country_name
+  - name: country_is_high_risk
+  - name: is_sanctioned
+  - name: mcc_description
+  - name: category_group
+  - name: merchant_category_is_high_risk
+  - name: is_ca_merchant
+    description: A boolean flag indicating if the merchant is located in Canada, used to filter domestic transactions from international ones.
+  - name: category_risk_score
+    description: A numeric risk score (0-2) combining country-level sanctions, country-level high-risk status, and merchant-category high-risk flags to prioritize
+      monitoring.
+- name: dim_payee
+  description: A master reference table defining the classification, active status, and linked financial institution for every unique payment recipient associated
+    with bank customers. One row per unique payee identified by a payee_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - payee_id
+  columns:
+  - name: payee_id
+  - name: customer_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_id
+  - name: payee_type
+  - name: payee_institution
+  - name: is_active
+  - name: home_branch_id
+  - name: is_bill
+    description: A flag indicating if the payee is a utility or service provider (e.g., Hydro, Internet) rather than an individual or business.
+  - name: is_domestic
+    description: A flag indicating if the payee is located at a Canadian financial institution, distinguishing domestic transfers from international ones.
+  - name: payee_category_group
+    description: A high-level category grouping payees into Utilities/Services, Personal Remittances, or Business Payments for reporting summaries.
+- name: fct_transaction
+  description: A comprehensive fact table recording every financial event with its monetary value, timing, status, and contextual details like channel, currency,
+    and transaction type for reporting on revenue, volume, and customer behavior. One row per unique transaction identified by a transaction_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - transaction_id
+        - transaction_date
+  columns:
+  - name: transaction_id
+  - name: transaction_date
+  - name: account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: amount
+  - name: currency_code
+  - name: direction
+  - name: transaction_status
+  - name: initiated_at
+  - name: posted_at
+  - name: balance_after
+  - name: atm_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_atm_terminal')
+          field: atm_id
+  - name: branch_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_branch')
+          field: branch_id
+  - name: product_id
+  - name: channel_code
+  - name: channel_name
+  - name: currency_name
+  - name: currency_symbol
+  - name: transaction_type_code
+  - name: transaction_type_name
+  - name: type_category
+  - name: transaction_type_direction
+  - name: is_cash
+  - name: amount_cad
+    description: 'amount in Canadian dollars. Use this one for sums: amount itself is in the currency of currency_code.'
+  - name: balance_after_cad
+    description: 'balance_after in Canadian dollars. Use this one for sums: balance_after itself is in the currency of currency_code.'
+  - name: is_failed
+    description: A boolean flag indicating whether the transaction failed, useful for filtering out unsuccessful events in revenue or volume reports.
+  - name: time_to_post_seconds
+    description: The processing time in seconds between when the transaction was initiated and when it was posted, helping to identify slow or stuck transactions.
+  - name: is_domestic_cad
+    description: A flag identifying domestic Canadian debit transactions, which are the primary volume drivers for retail banking revenue analysis.
+- name: fct_transfer
+  description: A fact table recording every money transfer event with financial metrics, timing, and destination risk profiles for analyzing transfer volume, value,
+    speed, and cross-border risk exposure. One row per unique transfer event identified by a distinct transfer_id.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - transfer_id
+  columns:
+  - name: transfer_id
+  - name: transfer_type
+  - name: from_account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: to_account_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account_id
+  - name: debit_transaction_id
+  - name: debit_transaction_date
+  - name: credit_transaction_id
+  - name: credit_transaction_date
+  - name: external_institution
+  - name: destination_country_code
+  - name: amount
+  - name: currency_code
+  - name: transfer_status
+  - name: initiated_at
+  - name: completed_at
+  - name: currency_name
+  - name: currency_symbol
+  - name: decimal_places
+  - name: currency_is_active
+  - name: iso3_code
+  - name: country_name
+  - name: country_is_high_risk
+  - name: is_sanctioned
+  - name: is_cross_border
+    description: A flag indicating whether the transfer is cross-border (destination country is not Canada), useful for filtering international transaction reports.
+  - name: is_high_risk_exposure
+    description: A composite risk flag set to true if the destination country is marked as high-risk or sanctioned, combining two existing risk indicators.
+- name: dim_atm_terminal
+  description: A master registry of all ATM terminals detailing their physical location, operational status, and geographic context for analyzing network coverage,
+    site performance, and risk exposure. One row per unique ATM terminal identified by its internal ID.
+  data_tests:
+  - unique_key:
+      arguments:
+        columns:
+        - atm_id
+  columns:
+  - name: atm_id
+  - name: terminal_code
+  - name: branch_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_branch')
+          field: branch_id
+  - name: location_description
+  - name: install_date
+  - name: atm_status
+  - name: is_cash_deposit_enabled
+  - name: city_name
+  - name: postal_prefix
+  - name: latitude
+  - name: longitude
+  - name: province_country_code
+  - name: province_code
+  - name: province_name
+  - name: iso3_code
+  - name: country_name
+  - name: country_is_high_risk
+  - name: is_operational
+    description: A boolean flag indicating if the terminal is currently active and accepting transactions, derived directly from the atm_status column.
+  - name: location_risk_group
+    description: A categorical risk grouping for the terminal based on whether it is in a high-risk country, located in a high-traffic public area, or a standard
+      low-risk location.
+- name: agg_account_balance_daily
+  description: fct_account_balance_daily per day. For dashboards and trends.
+  data_tests:
+  - adds_up:
+      arguments:
+        of: ref('fct_account_balance_daily')
+        day: balance_date
+  columns:
+  - name: total_credits_cad
+    description: Sum of total_credits_cad.
+  - name: total_debits_cad
+    description: Sum of total_debits_cad.
+  - name: avg_balance_change_pct
+    description: Average of balance_change_pct.
+- name: agg_card_transaction_daily
+  description: fct_card_transaction per day and province_country_code and entry_mode. For dashboards and trends.
+  data_tests:
+  - adds_up:
+      arguments:
+        of: ref('fct_card_transaction')
+        day: authorization_date
+  columns:
+  - name: total_amount_approved
+    description: Sum of amount, only where auth_status is APPROVED.
+  - name: distinct_transaction_approved
+    description: Number of different transaction_id, only where auth_status is APPROVED.
+  - name: total_original_amount_cad_declined
+    description: Sum of original_amount_cad, only where auth_status is DECLINED.
+  - name: distinct_card_transaction_fraud_alert
+    description: Number of different card_transaction_id, only where is_fraud_alert is true.
+- name: agg_loan_schedule_daily
+  description: fct_loan_schedule per day and payment_type_group. For dashboards and trends.
+  data_tests:
+  - adds_up:
+      arguments:
+        of: ref('fct_loan_schedule')
+        day: due_date
+  columns:
+  - name: total_principal_due_current_installment
+    description: Sum of principal_due, only where is_current_installment is true.
+  - name: total_interest_due_current_installment
+    description: Sum of interest_due, only where is_current_installment is true.
+  - name: distinct_loan_account_paid
+    description: Number of different loan_account_id, only where installment_status is PAID.
+  - name: avg_principal_balance_after_current_installment
+    description: Average of principal_balance_after, only where is_current_installment is true.
+- name: agg_fraud_alert_daily
+  description: fct_fraud_alert per day and fraud_rule_type. For dashboards and trends.
+  data_tests:
+  - adds_up:
+      arguments:
+        of: ref('fct_fraud_alert')
+        day: triggered_at
+  columns:
+  - name: count_confirmed
+    description: Number of rows, only where alert_status is CONFIRMED.
+  - name: avg_alert_score
+    description: Average of alert_score.
+  - name: avg_review_latency_hours_high_severity_confirmed
+    description: Average of review_latency_hours, only where is_high_severity_confirmed is true.

@@ -1,0 +1,8 @@
+name: bank_warehouse
+version: 1.0.0
+profile: bank_warehouse
+flags:
+  send_anonymous_usage_stats: false
+models:
+  bank_warehouse:
+    +materialized: table
